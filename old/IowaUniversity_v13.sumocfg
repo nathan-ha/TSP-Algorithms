@@ -1,0 +1,25 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<configuration>
+  <input>
+    <net-file value="net/IowaUniversity_v13.net.xml" />
+    <route-files value="rou/demo.rou.xml" />
+    <additional-files value="vtypes.xml,gtfs_pt_stops.add.xml,gtfs_pt_vehicles.add.xml"/>
+  </input>
+  <time>
+    <step-length value="0.1" />
+    <begin value="18950"/>
+  </time>
+  <processing>
+    <time-to-teleport value="-1" />
+    <collision.action value="warn" />
+  </processing>
+  <gui_only>
+    <gui-settings-file value="viewsettings.xml" />
+  </gui_only>
+  <random_number>
+    <seed value="1313" />
+  </random_number>
+  <output>
+	<emission-output value="emissions.xml"/>
+  </output>
+</configuration>
