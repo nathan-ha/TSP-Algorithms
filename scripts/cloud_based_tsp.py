@@ -96,11 +96,10 @@ def process_bus(adjusted_tls, step):
                     eta = distance / speed
                     
                     # Ensure we aren't repeatedly modifying the same light every single step
-                    # unless necessary, to allow natural phase progression.
-
-                    # 1. GREEN EXTENSION
                     if tlsID in adjusted_tls:
                         continue
+
+                    # 1. GREEN EXTENSION
                     if current_phase_idx == desired_phase:
                         next_switch = traci.trafficlight.getNextSwitch(tlsID)
                         remaining_green = next_switch - current_time
@@ -110,27 +109,23 @@ def process_bus(adjusted_tls, step):
                             # Extend the green phase to match ETA
                             new_duration = eta + 2.0
                             traci.trafficlight.setPhaseDuration(tlsID, new_duration)
-                            adjusted_tls[tlsID] += 1
                             print(f"[TSP] Green Extension on {tlsID} for bus {veh}. Extended by {new_duration:.1f}s")
 
                     # 2. EARLY GREEN
                     elif current_phase_idx != desired_phase:
                         # Only truncate if the current phase is a green phase for other traffic
-                        # Do NOT truncate yellow ('y', 'Y') or all-red phases to prevent crashes
                         if 'G' in current_phase_state or 'g' in current_phase_state:
-                            
                             # Truncating the current green phase forces it to transition to yellow immediately
                             traci.trafficlight.setPhaseDuration(tlsID, 0)
-                            adjusted_tls[tlsID] += 1
                             print(f"[TSP] Early Green triggered on {tlsID} for bus {veh}. Conflicting green truncated.")
+                    adjusted_tls[tlsID] = True
 
     # Reset traffic lights when bus has passed
     for tlsID in list(adjusted_tls.keys()):
         if tlsID not in active_tls:
             # Revert back to the default program to resume normal timing
             traci.trafficlight.setProgram(tlsID, traci.trafficlight.getProgram(tlsID))
-            adjusted_tls[tlsID] -= 1
-            if adjusted_tls[tlsID] <= 0:
+            if tlsID not in adjusted_tls:
                 del adjusted_tls[tlsID]
             print(f"[TSP] Bus cleared. Released {tlsID} back to normal operation.")
 

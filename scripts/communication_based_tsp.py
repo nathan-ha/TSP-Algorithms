@@ -2,11 +2,11 @@ import os
 import sys
 import traci
 
-if 'SUMO_HOME' in os.environ:
-    tools = os.path.join(os.environ['SUMO_HOME'], 'tools')
-    sys.path.append(tools)
-else:
-    sys.exit("Please declare environment variable 'SUMO_HOME'")
+# if 'SUMO_HOME' in os.environ:
+#     tools = os.path.join(os.environ['SUMO_HOME'], 'tools')
+#     sys.path.append(tools)
+# else:
+#     sys.exit("Please declare environment variable 'SUMO_HOME'")
 
 
 TLS_NAME = "GS_cluster_5910933593_9013582988"
@@ -69,9 +69,10 @@ def process_bus(adjusted_tls, step):
     # Filter active buses in network
     buses = [
         veh for veh in traci.vehicle.getIDList()
-        if traci.vehicle.getTypeID(veh) == "bus" or ".0" in veh
+        if traci.vehicle.getTypeID(veh) == "bus" # or ".0" in veh
     ]
 
+    # stores intersections being approached by bus
     active_tls = set()
 
     for veh in buses:
@@ -86,23 +87,22 @@ def process_bus(adjusted_tls, step):
             if distance <= DETECTION_DISTANCE and not is_at_stop:
                 # find the exact phase needed for this bus's lane
                 desired_phase = find_green_phase_for_lane(tlsID, laneIndex)
-                if desired_phase is not None:
-                    current_phase = traci.trafficlight.getPhase(tlsID)
-                    active_tls.add(tlsID)
+                if desired_phase is None:
+                    continue
 
-                    # Only intervene if the light is NOT currently green for the bus
-                    # and we haven't already adjusted the light
-                    if tlsID in adjusted_tls:
-                        continue
-                    if current_phase != desired_phase:
-                        logic = traci.trafficlight.getCompleteRedYellowGreenDefinition(tlsID)[0]
-                        current_phase_state = logic.phases[current_phase].state
-                        # If the current phase is Green for cross-traffic, cut it to 0
-                        # This safely and immediately forces SUMO into the yellow clearance phase
-                        if 'G' in current_phase_state or 'g' in current_phase_state:
-                            traci.trafficlight.setPhaseDuration(tlsID, 0)
-                            adjusted_tls[tlsID] = True
-                            print(f"[TSP] Bus {veh} detected. Forcing {tlsID} to yellow clearance.")
+                current_phase = traci.trafficlight.getPhase(tlsID)
+                active_tls.add(tlsID)
+
+                # Only intervene if the light is NOT currently green for the bus
+                # and we haven't already adjusted the light
+                if current_phase != desired_phase and tlsID not in adjusted_tls:
+                    logic = traci.trafficlight.getCompleteRedYellowGreenDefinition(tlsID)[0]
+                    current_phase_state = logic.phases[current_phase].state
+                    # If the current phase is Green for cross-traffic, force yellow light
+                    if 'G' in current_phase_state or 'g' in current_phase_state:
+                        traci.trafficlight.setPhaseDuration(tlsID, 0)
+                        adjusted_tls[tlsID] = True
+                        print(f"[TSP] Bus {veh} detected. Forcing {tlsID} to yellow clearance.")
 
     # Reset traffic lights when bus has passed
     for tlsID in list(adjusted_tls.keys()):
