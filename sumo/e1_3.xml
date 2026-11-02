@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
-<!-- generated on 2026-10-29T18:33:28.762135-08:00 by Eclipse SUMO GUI 1.28.0
+<!-- generated on 2026-11-01T23:15:25.392671-08:00 by Eclipse SUMO GUI 1.28.0
 <sumoConfiguration xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://sumo.dlr.de/xsd/sumoConfiguration.xsd">
 
     <input>
@@ -9,9 +9,15 @@
         <additional-files value="sumo/vtypes.xml,sumo/ detectors_v5_with_tl.add.xml,sumo/ gtfs_pt_stops.add.xml,sumo/ gtfs_pt_vehicles.add.xml"/>
     </input>
 
+    <output>
+        <emission-output value="sumo/emissions.xml"/>
+        <fcd-output value="sumo/trajectories.xml"/>
+        <fcd-output.attributes value="speed,acceleration,slope,emission"/>
+    </output>
+
     <time>
         <begin value="13490"/>
-        <step-length value="0.05"/>
+        <step-length value="0.1"/>
     </time>
 
     <processing>
@@ -31,17 +37,21 @@
     </report>
 
     <traci_server>
-        <remote-port value="47041"/>
+        <remote-port value="19003"/>
     </traci_server>
 
     <gui_only>
         <gui-settings-file value="sumo/osm.view.xml"/>
-        <delay value="100"/>
+        <delay value="0"/>
     </gui_only>
 
 </sumoConfiguration>
 -->
 
 <detector xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://sumo.dlr.de/xsd/det_e1_file.xsd">
-    <interval begin="13490.00" end="13675.45" id="e1_3" nVehContrib="0" flow="0.00" occupancy="0.00" speed="-1.00" harmonicMeanSpeed="-1.00" length="-1.00" nVehEntered="0"/>
+    <interval begin="13490.00" end="13790.00" id="e1_3" nVehContrib="1" flow="12.00" occupancy="0.08" speed="20.74" harmonicMeanSpeed="20.74" length="5.00" nVehEntered="1"/>
+    <interval begin="13790.00" end="14090.00" id="e1_3" nVehContrib="1" flow="12.00" occupancy="0.09" speed="19.13" harmonicMeanSpeed="19.13" length="5.00" nVehEntered="1"/>
+    <interval begin="14090.00" end="14390.00" id="e1_3" nVehContrib="0" flow="0.00" occupancy="0.00" speed="-1.00" harmonicMeanSpeed="-1.00" length="-1.00" nVehEntered="0"/>
+    <interval begin="14390.00" end="14396.40" id="e1_3" nVehContrib="0" flow="0.00" occupancy="0.00" speed="-1.00" harmonicMeanSpeed="-1.00" length="-1.00" nVehEntered="0"/>
 </detector>
+

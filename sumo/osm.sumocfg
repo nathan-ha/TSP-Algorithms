@@ -16,9 +16,9 @@
     </time>
 
     <output>
-        <fcd-output value="trajectories.xml"/>
+        <!-- <fcd-output value="trajectories.xml"/>
         <fcd-output.attributes value="speed,acceleration,slope,emission"/>
-        <emission-output value="emissions.xml"/>
+        <emission-output value="emissions.xml"/> -->
     </output>
 
 
