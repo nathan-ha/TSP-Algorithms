@@ -7,7 +7,7 @@ TLS_NAME = "GS_cluster_5910933593_9013582988"
 Sumo_config = [
     'sumo-gui',
     '-c', 'sumo/osm.sumocfg',
-    '--step-length', '0.05',
+    '--step-length', '0.5',
     '--delay', '0',
     '--lateral-resolution', '0.1'
 ]
@@ -91,9 +91,9 @@ def process_bus(adjusted_tls, previous_phases, step):
         if tlsID not in active_tls:
             # Restore previous phase if recorded safely
             if tlsID in previous_phases:
-                traci.trafficlight.setPhase(tlsID, previous_phases[tlsID])
+                current_phase = traci.trafficlight.getPhase(tlsID)
+                apply_tsp_phase_change(tlsID, current_phase, previous_phases[tlsID], adjusted_tls, previous_phases)
                 del previous_phases[tlsID]
-            
             del adjusted_tls[tlsID]
             print(f"[TSP] Bus cleared. Released traffic light {tlsID} back to normal operation.")
 

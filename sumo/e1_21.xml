@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
-<!-- generated on 2026-11-01T23:15:25.399219-08:00 by Eclipse SUMO GUI 1.28.0
+<!-- generated on 2026-11-02T12:00:38.283205-08:00 by Eclipse SUMO GUI 1.28.0
 <sumoConfiguration xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://sumo.dlr.de/xsd/sumoConfiguration.xsd">
 
     <input>
@@ -9,15 +9,9 @@
         <additional-files value="sumo/vtypes.xml,sumo/ detectors_v5_with_tl.add.xml,sumo/ gtfs_pt_stops.add.xml,sumo/ gtfs_pt_vehicles.add.xml"/>
     </input>
 
-    <output>
-        <emission-output value="sumo/emissions.xml"/>
-        <fcd-output value="sumo/trajectories.xml"/>
-        <fcd-output.attributes value="speed,acceleration,slope,emission"/>
-    </output>
-
     <time>
         <begin value="13490"/>
-        <step-length value="0.1"/>
+        <step-length value="0.5"/>
     </time>
 
     <processing>
@@ -37,7 +31,7 @@
     </report>
 
     <traci_server>
-        <remote-port value="19003"/>
+        <remote-port value="52822"/>
     </traci_server>
 
     <gui_only>
@@ -49,13 +43,6 @@
 -->
 
 <detector xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://sumo.dlr.de/xsd/det_e1_file.xsd">
-    <interval begin="13490.00" end="13790.00" id="segLoop_277_21" nVehContrib="5" flow="60.00" occupancy="0.50" speed="16.74" harmonicMeanSpeed="16.68" length="5.00" nVehEntered="5"/>
-    <interval begin="13490.00" end="13790.00" id="segLoop_337_21" nVehContrib="2" flow="24.00" occupancy="0.31" speed="11.06" harmonicMeanSpeed="10.74" length="5.00" nVehEntered="2"/>
-    <interval begin="13790.00" end="14090.00" id="segLoop_277_21" nVehContrib="5" flow="60.00" occupancy="0.50" speed="16.84" harmonicMeanSpeed="16.75" length="5.00" nVehEntered="5"/>
-    <interval begin="13790.00" end="14090.00" id="segLoop_337_21" nVehContrib="0" flow="0.00" occupancy="0.00" speed="-1.00" harmonicMeanSpeed="-1.00" length="-1.00" nVehEntered="0"/>
-    <interval begin="14090.00" end="14390.00" id="segLoop_277_21" nVehContrib="3" flow="36.00" occupancy="0.29" speed="17.05" harmonicMeanSpeed="17.04" length="5.00" nVehEntered="3"/>
-    <interval begin="14090.00" end="14390.00" id="segLoop_337_21" nVehContrib="0" flow="0.00" occupancy="0.00" speed="-1.00" harmonicMeanSpeed="-1.00" length="-1.00" nVehEntered="0"/>
-    <interval begin="14390.00" end="14396.40" id="segLoop_277_21" nVehContrib="0" flow="0.00" occupancy="0.00" speed="-1.00" harmonicMeanSpeed="-1.00" length="-1.00" nVehEntered="0"/>
-    <interval begin="14390.00" end="14396.40" id="segLoop_337_21" nVehContrib="0" flow="0.00" occupancy="0.00" speed="-1.00" harmonicMeanSpeed="-1.00" length="-1.00" nVehEntered="0"/>
+    <interval begin="13490.00" end="13773.00" id="segLoop_277_21" nVehContrib="5" flow="63.60" occupancy="0.54" speed="16.48" harmonicMeanSpeed="16.41" length="5.00" nVehEntered="5"/>
+    <interval begin="13490.00" end="13773.00" id="segLoop_337_21" nVehContrib="2" flow="25.44" occupancy="0.33" speed="10.96" harmonicMeanSpeed="10.64" length="5.00" nVehEntered="2"/>
 </detector>
-
