@@ -73,7 +73,7 @@ def apply_tsp_phase_change(tlsID, current_phase, desired_phase, clearance_durati
         current_phase_state = logic.phases[current_phase].state
         
         # If cross-traffic is green and preemption hasn't started, initiate change
-        if ('G' in current_phase_state or 'g' in current_phase_state) and not adjusted_tls.get(tlsID, False):
+        if ('G' in current_phase_state or 'g' in current_phase_state):
             previous_phases[tlsID] = current_phase
             traci.trafficlight.setPhaseDuration(tlsID, 0)
             adjusted_tls[tlsID] = True

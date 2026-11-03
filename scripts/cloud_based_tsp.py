@@ -60,16 +60,16 @@ def process_bus(adjusted_tls, step):
 
                 if desired_phase is not None:
                     active_tls.add(tlsID)
-                    current_phase_idx = traci.trafficlight.getPhase(tlsID)
+                    current_phase = traci.trafficlight.getPhase(tlsID)
                     logic = traci.trafficlight.getCompleteRedYellowGreenDefinition(tlsID)[0]
-                    current_phase_state = logic.phases[current_phase_idx].state
+                    current_phase_state = logic.phases[current_phase].state
 
                     # Calculate ETA to intersection (avoid division by zero)
                     speed = max(traci.vehicle.getSpeed(veh), 1.0) 
                     eta = distance / speed
                     
                     # GREEN EXTENSION
-                    if current_phase_idx == desired_phase:
+                    if current_phase == desired_phase:
                         # If we already preempted or extended, don't continually reset duration
                         if adjusted_tls.get(tlsID) != 'ACTIVE':
                             next_switch = traci.trafficlight.getNextSwitch(tlsID)
@@ -82,23 +82,10 @@ def process_bus(adjusted_tls, step):
                                 print(f"[TSP] Green Extension on {tlsID} for bus {veh}. Extended by {new_duration:.1f}s")
 
                     # EARLY GREEN
-                    else:
-                        # If we previously truncated cross-traffic green, check if yellow ended to force bus green
-                        if adjusted_tls.get(tlsID) == 'TRUNCATED':
-                            # Cross-traffic is no longer Green (it is now Yellow/Red); force desired green phase
-                            if 'G' not in current_phase_state and 'g' not in current_phase_state:
-                                traci.trafficlight.setPhase(tlsID, desired_phase)
-                                new_duration = eta + TIME_BUFFER
-                                traci.trafficlight.setPhaseDuration(tlsID, new_duration)
-                                adjusted_tls[tlsID] = 'ACTIVE'
-                                print(f"[TSP] Switch to desired phase {desired_phase} for bus {veh}.")
-                        
-                        # If preemption hasn't started yet and cross-traffic is Green, force Yellow step
-                        elif tlsID not in adjusted_tls:
-                            if 'G' in current_phase_state or 'g' in current_phase_state:
-                                traci.trafficlight.setPhaseDuration(tlsID, 0)
-                                adjusted_tls[tlsID] = 'TRUNCATED'
-                                print(f"[TSP] Early Green triggered on {tlsID} for bus {veh}. Conflicting green truncated.")
+                    elif 'G' in current_phase_state or 'g' in current_phase_state:
+                        traci.trafficlight.setPhaseDuration(tlsID, 0)
+                        adjusted_tls[tlsID] = 'TRUNCATED'
+                        print(f"[TSP] Early Green triggered on {tlsID} for bus {veh}. Conflicting green truncated.")
 
     # Reset tracking state when bus clears the detection area / intersection
     for tlsID in list(adjusted_tls.keys()):

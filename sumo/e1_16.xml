@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
-<!-- generated on 2026-11-02T12:00:38.282083-08:00 by Eclipse SUMO GUI 1.28.0
+<!-- generated on 2026-11-02T21:14:52.585766-08:00 by Eclipse SUMO GUI 1.28.0
 <sumoConfiguration xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://sumo.dlr.de/xsd/sumoConfiguration.xsd">
 
     <input>
@@ -31,7 +31,7 @@
     </report>
 
     <traci_server>
-        <remote-port value="52822"/>
+        <remote-port value="39165"/>
     </traci_server>
 
     <gui_only>
@@ -43,7 +43,7 @@
 -->
 
 <detector xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://sumo.dlr.de/xsd/det_e1_file.xsd">
-    <interval begin="13490.00" end="13773.00" id="segLoop_264_16" nVehContrib="42" flow="534.28" occupancy="6.93" speed="10.80" harmonicMeanSpeed="10.71" length="5.00" nVehEntered="42"/>
-    <interval begin="13490.00" end="13773.00" id="segLoop_267_16" nVehContrib="1" flow="12.72" occupancy="0.08" speed="20.80" harmonicMeanSpeed="20.80" length="5.00" nVehEntered="1"/>
-    <interval begin="13490.00" end="13773.00" id="segLoop_454__16" nVehContrib="2" flow="25.44" occupancy="0.34" speed="11.59" harmonicMeanSpeed="10.35" length="5.00" nVehEntered="2"/>
+    <interval begin="13490.00" end="13676.00" id="segLoop_264_16" nVehContrib="25" flow="483.87" occupancy="6.31" speed="10.74" harmonicMeanSpeed="10.65" length="5.00" nVehEntered="25"/>
+    <interval begin="13490.00" end="13676.00" id="segLoop_267_16" nVehContrib="0" flow="0.00" occupancy="0.00" speed="-1.00" harmonicMeanSpeed="-1.00" length="-1.00" nVehEntered="0"/>
+    <interval begin="13490.00" end="13676.00" id="segLoop_454__16" nVehContrib="1" flow="19.35" occupancy="0.17" speed="15.55" harmonicMeanSpeed="15.55" length="5.00" nVehEntered="1"/>
 </detector>

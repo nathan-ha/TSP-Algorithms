@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
-<!-- generated on 2026-11-02T12:00:38.275289-08:00 by Eclipse SUMO GUI 1.28.0
+<!-- generated on 2026-11-02T21:14:52.579659-08:00 by Eclipse SUMO GUI 1.28.0
 <sumoConfiguration xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://sumo.dlr.de/xsd/sumoConfiguration.xsd">
 
     <input>
@@ -31,7 +31,7 @@
     </report>
 
     <traci_server>
-        <remote-port value="52822"/>
+        <remote-port value="39165"/>
     </traci_server>
 
     <gui_only>
@@ -43,9 +43,9 @@
 -->
 
 <detector xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://sumo.dlr.de/xsd/det_e1_file.xsd">
-    <interval begin="13490.00" end="13773.00" id="e1_0" nVehContrib="2" flow="25.44" occupancy="0.31" speed="11.31" harmonicMeanSpeed="11.31" length="5.00" nVehEntered="2"/>
-    <interval begin="13490.00" end="13773.00" id="segLoop_307_1" nVehContrib="4" flow="50.88" occupancy="1.29" speed="7.78" harmonicMeanSpeed="5.49" length="5.00" nVehEntered="4"/>
-    <interval begin="13490.00" end="13773.00" id="segLoop_409_1" nVehContrib="12" flow="152.65" occupancy="1.43" speed="14.92" harmonicMeanSpeed="14.78" length="5.00" nVehEntered="12"/>
-    <interval begin="13490.00" end="13773.00" id="segLoop_580_3" nVehContrib="1" flow="12.72" occupancy="0.09" speed="20.53" harmonicMeanSpeed="20.53" length="5.00" nVehEntered="1"/>
-    <interval begin="13490.00" end="13773.00" id="segLoop_74_0" nVehContrib="0" flow="0.00" occupancy="0.00" speed="-1.00" harmonicMeanSpeed="-1.00" length="-1.00" nVehEntered="0"/>
+    <interval begin="13490.00" end="13676.00" id="e1_0" nVehContrib="1" flow="19.35" occupancy="0.24" speed="11.16" harmonicMeanSpeed="11.16" length="5.00" nVehEntered="1"/>
+    <interval begin="13490.00" end="13676.00" id="segLoop_307_1" nVehContrib="2" flow="38.71" occupancy="0.56" speed="9.64" harmonicMeanSpeed="9.64" length="5.00" nVehEntered="2"/>
+    <interval begin="13490.00" end="13676.00" id="segLoop_409_1" nVehContrib="1" flow="19.35" occupancy="0.16" speed="16.75" harmonicMeanSpeed="16.75" length="5.00" nVehEntered="1"/>
+    <interval begin="13490.00" end="13676.00" id="segLoop_580_3" nVehContrib="0" flow="0.00" occupancy="0.00" speed="-1.00" harmonicMeanSpeed="-1.00" length="-1.00" nVehEntered="0"/>
+    <interval begin="13490.00" end="13676.00" id="segLoop_74_0" nVehContrib="0" flow="0.00" occupancy="0.00" speed="-1.00" harmonicMeanSpeed="-1.00" length="-1.00" nVehEntered="0"/>
 </detector>

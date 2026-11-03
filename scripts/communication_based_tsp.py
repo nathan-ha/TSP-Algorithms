@@ -7,7 +7,7 @@ TLS_NAME = "GS_cluster_5910933593_9013582988"
 Sumo_config = [
     'sumo-gui',
     '-c', 'sumo/osm.sumocfg',
-    '--step-length', '0.5',
+    '--step-length', '0.25',
     '--delay', '0',
     '--lateral-resolution', '0.1'
 ]
@@ -47,11 +47,11 @@ def apply_tsp_phase_change(tlsID, current_phase, desired_phase, adjusted_tls, pr
         current_phase_state = logic.phases[current_phase].state
         
         # If cross-traffic is green and we haven't initiated preemption yet
-        if ('G' in current_phase_state or 'g' in current_phase_state) and not adjusted_tls.get(tlsID, False):
+        if ('G' in current_phase_state or 'g' in current_phase_state):
             previous_phases[tlsID] = current_phase
             traci.trafficlight.setPhaseDuration(tlsID, 0)
             adjusted_tls[tlsID] = True
-        # # If yellow clearance finished, jump directly to desired phase
+        # If yellow clearance finished, jump directly to desired phase
         # elif adjusted_tls.get(tlsID, False):
         #     traci.trafficlight.setPhase(tlsID, desired_phase)
 
