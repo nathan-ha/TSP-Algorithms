@@ -15,6 +15,12 @@
         <begin value="13490"/>
     </time>
 
+    <output>
+        <!-- <fcd-output value="trajectories.xml"/>
+        <fcd-output.attributes value="speed,acceleration,slope,emission"/>
+        <emission-output value="emissions.xml"/> -->
+    </output>
+
 
     <processing>
         <ignore-route-errors value="true"/>

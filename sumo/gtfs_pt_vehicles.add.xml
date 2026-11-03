@@ -1079,10 +1079,10 @@
     </route>
 
    <!-- ADD BUSES FOR TEST -->
-    <flow id="test_bus_flow" route="1525020" type="bus" begin="13490" end="86400" period="60" line="1#10">
+    <!-- <flow id="test_bus_flow" route="1525020" type="bus" begin="13490" end="86400" period="60" line="1#10">
         <param key="gtfs.route_name" value="1"/>
         <param key="gtfs.trip_headsign" value="West to Corona Smith &amp; 6th via Riverside Vine St H"/>
-    </flow>
+    </flow> -->
     <!--  -->
 
 
