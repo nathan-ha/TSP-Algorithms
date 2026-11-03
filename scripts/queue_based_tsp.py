@@ -64,23 +64,46 @@ def calculate_queue_clearance_interval(bus_id, lane_id):
     return queue_count, clearance_interval
 
 
-def apply_tsp_phase_change(tlsID, current_phase, desired_phase, clearance_duration, adjusted_tls, previous_phases):
-    """
-    Handles traffic signal preemption and sets dynamically calculated green duration.
-    """
-    if current_phase != desired_phase:
-        logic = traci.trafficlight.getCompleteRedYellowGreenDefinition(tlsID)[0]
-        current_phase_state = logic.phases[current_phase].state
-        
-        # If cross-traffic is green and preemption hasn't started, initiate change
-        if ('G' in current_phase_state or 'g' in current_phase_state):
-            previous_phases[tlsID] = current_phase
-            traci.trafficlight.setPhaseDuration(tlsID, 0)
+def _next_yellow(phases, start):
+    """First phase after `start` that contains a yellow."""
+    n = len(phases)
+    for i in range(1, n + 1):
+        idx = (start + i) % n
+        if 'y' in phases[idx].state.lower():
+            return idx
+    return None
+
+def _jump_to_green(tlsID, desired_phase, green_time):
+    traci.trafficlight.setPhase(tlsID, desired_phase)
+    traci.trafficlight.setPhaseDuration(tlsID, green_time)
+
+def apply_tsp_phase_change(tlsID, current_phase, desired_phase, clearance_duration):
+    if current_phase == desired_phase:
+        adjusted_tls[tlsID] = False
+        return
+
+    phases = traci.trafficlight.getAllProgramLogics(tlsID)[0].phases
+    state = phases[current_phase].state
+    is_yellow = 'y' in state.lower()
+    waiting_on_yellow = adjusted_tls.get(tlsID, False)
+
+    if not waiting_on_yellow:
+        if is_yellow:
             adjusted_tls[tlsID] = True
+            previous_phases[tlsID] = current_phase
+        elif 'G' in state or 'g' in state:
+            yellow = _next_yellow(phases, current_phase)
+            if yellow is not None:
+                previous_phases[tlsID] = current_phase
+                traci.trafficlight.setPhase(tlsID, yellow)
+                adjusted_tls[tlsID] = True
+        else:
+            _jump_to_green(tlsID, desired_phase, clearance_duration)
     else:
-        # If already in the target green phase, dynamically extend duration for queue clearance
-        traci.trafficlight.setPhaseDuration(tlsID, clearance_duration)
-        adjusted_tls[tlsID] = True
+        remaining = traci.trafficlight.getNextSwitch(tlsID) - traci.simulation.getTime()
+        if not is_yellow or remaining <= traci.simulation.getDeltaT():
+            _jump_to_green(tlsID, desired_phase, clearance_duration)
+            adjusted_tls[tlsID] = False
 
 
 def process_bus(adjusted_tls, previous_phases, step):
@@ -117,9 +140,7 @@ def process_bus(adjusted_tls, previous_phases, step):
                     tlsID, 
                     current_phase, 
                     desired_phase, 
-                    clearance_duration, 
-                    adjusted_tls, 
-                    previous_phases
+                    clearance_duration
                 )
 
     # Release traffic lights when bus passes
@@ -127,7 +148,7 @@ def process_bus(adjusted_tls, previous_phases, step):
         if tlsID not in active_tls:
             if tlsID in previous_phases:
                 current_phase = traci.trafficlight.getPhase(tlsID)
-                apply_tsp_phase_change(tlsID, current_phase, previous_phases[tlsID], 2.0, adjusted_tls, previous_phases)
+                apply_tsp_phase_change(tlsID, current_phase, previous_phases[tlsID], 2.0)
                 del previous_phases[tlsID]
             del adjusted_tls[tlsID]
             print(f"[TSP] Bus cleared. Released traffic light {tlsID} back to normal operation.")
