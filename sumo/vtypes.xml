@@ -1,13 +1,11 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
-<!-- generated on 2026-10-27 21:29:57.946299 by Eclipse SUMO gtfs2pt.py v1_28_0+0000-daf91b55789
+<!-- generated on 2026-11-05 15:48:25.259137 by Eclipse SUMO gtfs2pt.py v1_28_0+0000-daf91b55789
 <configuration>
     <gtfs value="rta_gtfs.zip"/>
-    <date value="20261020"/>
+    <date value="20261105"/>
     <modes value="bus"/>
-    <bbox value="-117.374594,33.964581,-117.328889,33.985674"/>
     <network value="C:\Users\n\repos\sumo tsp project\sumo\osm_cr_tl.net.xml"/>
-    <sort value="True"/>
 </configuration>
 -->
 

@@ -8,11 +8,14 @@
     <input>
         <net-file value="osm_cr_tl.net.xml"/>
         <route-files value="trips_turning_probe.xml"/>
-        <additional-files value="vtypes.xml, detectors_v5_with_tl.add.xml, gtfs_pt_stops.add.xml, gtfs_pt_vehicles.add.xml"/>
+        <additional-files value="vtypes.xml, 
+                                detectors_v5_with_tl.add.xml, 
+                                gtfs_pt_stops.add.xml, 
+                                gtfs_pt_vehicles.add.xml"/>
     </input>
     <time>
         <step-length value="0.5"/>
-        <begin value="13490"/>
+        <begin value="18847"/>
     </time>
 
     <output>

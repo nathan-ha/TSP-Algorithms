@@ -8,9 +8,9 @@ TLS_NAME = "GS_cluster_5910933593_9013582988"
 Sumo_config = [
     'sumo-gui',
     '-c', 'sumo/osm.sumocfg',
-    '--step-length', '0.25',
+    '--step-length', '1',
     '--delay', '0',
-    '--lateral-resolution', '0.1'
+    '--lateral-resolution', '0.1',
 ]
 
 traci.start(Sumo_config)

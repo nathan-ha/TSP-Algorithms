@@ -1,13 +1,11 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
-<!-- generated on 2026-10-27 21:29:58.355316 by Eclipse SUMO gtfs2pt.py v1_28_0+0000-daf91b55789
+<!-- generated on 2026-11-05 15:48:25.905610 by Eclipse SUMO gtfs2pt.py v1_28_0+0000-daf91b55789
 <configuration>
     <gtfs value="rta_gtfs.zip"/>
-    <date value="20261020"/>
+    <date value="20261105"/>
     <modes value="bus"/>
-    <bbox value="-117.374594,33.964581,-117.328889,33.985674"/>
     <network value="C:\Users\n\repos\sumo tsp project\sumo\osm_cr_tl.net.xml"/>
-    <sort value="True"/>
 </configuration>
 -->
 
@@ -35,12 +33,11 @@
     <busStop id="1101020.7" lane="-474890057#1_0" startPos="67.09" endPos="80.09" friendlyPos="true" name="Lemon + University"/>
     <busStop id="1091020.1" lane="80565442#0_0" startPos="160.35" endPos="173.35" friendlyPos="true" name="Market + Sixth"/>
     <busStop id="1040020.0" lane="474890053#0_0" startPos="4.76" endPos="17.76" friendlyPos="true" name="Orange + University"/>
-    <busStop id="1040020.1" lane="-541635193_0" startPos="7.22" endPos="20.22" friendlyPos="true" name="Orange + Tenth"/>
-    <busStop id="1040020.2" lane="1443624057_0" startPos="336.68" endPos="349.68" friendlyPos="true" name="14th + Howard"/>
-    <busStop id="1040020.7" lane="475159095#0_0" startPos="0.00" endPos="13.00" friendlyPos="true" name="Chicago + 12th"/>
-    <busStop id="1040020.8" lane="474688712_0" startPos="69.56" endPos="82.56" friendlyPos="true" name="Chicago + University"/>
-    <busStop id="1040020.9" lane="-474688715_0" startPos="29.86" endPos="42.86" friendlyPos="true" name="Chicago + Linden"/>
-    <busStop id="1040020.10" lane="-474899872_0" startPos="29.49" endPos="42.49" friendlyPos="true" name="Chicago + Third St."/>
+    <busStop id="1040020.1" lane="1443624057_0" startPos="336.68" endPos="349.68" friendlyPos="true" name="14th + Howard"/>
+    <busStop id="1040020.6" lane="475159095#0_0" startPos="0.00" endPos="13.00" friendlyPos="true" name="Chicago + 12th"/>
+    <busStop id="1040020.7" lane="474688712_0" startPos="69.56" endPos="82.56" friendlyPos="true" name="Chicago + University"/>
+    <busStop id="1040020.8" lane="-474688715_0" startPos="29.86" endPos="42.86" friendlyPos="true" name="Chicago + Linden"/>
+    <busStop id="1040020.9" lane="-474899872_0" startPos="29.49" endPos="42.49" friendlyPos="true" name="Chicago + Third St."/>
     <busStop id="1218020.0" lane="474899872_0" startPos="23.71" endPos="36.71" friendlyPos="true" name="Chicago + Third St."/>
     <busStop id="1218020.1" lane="474899873_0" startPos="248.95" endPos="261.95" friendlyPos="true" name="Chicago + Linden"/>
     <busStop id="1218020.2" lane="475159102_0" startPos="25.24" endPos="38.24" friendlyPos="true" name="Chicago + University"/>
