@@ -7,7 +7,6 @@ Sumo_config = [
     '-c', 'sumo/osm.sumocfg',
     '--step-length', '0.1',
     '--delay', '0',
-    '--lateral-resolution', '0.1'
 ]
 
 traci.start(Sumo_config)

@@ -11,11 +11,11 @@
         <additional-files value="vtypes.xml, 
                                 detectors_v5_with_tl.add.xml, 
                                 gtfs_pt_stops.add.xml, 
-                                gtfs_pt_vehicles.add.xml"/>
+                                gtfs_pt_vehicles.add_shifted.xml"/>
     </input>
     <time>
-        <step-length value="0.5"/>
-        <begin value="18847"/>
+        <step-length value="1"/>
+        <!-- <begin value="18847"/> -->
     </time>
 
     <output>

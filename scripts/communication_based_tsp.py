@@ -10,7 +10,6 @@ Sumo_config = [
     '-c', 'sumo/osm.sumocfg',
     '--step-length', '1',
     '--delay', '0',
-    '--lateral-resolution', '0.1',
 ]
 
 traci.start(Sumo_config)
@@ -18,7 +17,6 @@ traci.start(Sumo_config)
 DETECTION_DISTANCE = 50.0
 adjusted_tls = {}     # Tracks active intervention per TLS
 previous_phases = {}  # Stores pre-intervention phase index
-logic_backup = {}     # Stores copy of original Logic definitions
 step = 0
 
 
