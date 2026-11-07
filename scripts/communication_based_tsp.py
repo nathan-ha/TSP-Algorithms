@@ -99,6 +99,9 @@ def process_bus(step):
         if next_tls:
             tlsID, laneIndex, distance, state = next_tls[0]
 
+            if tlsID != TLS_NAME:
+                continue
+
             if distance <= DETECTION_DISTANCE and not is_at_stop:
                 desired_phase = find_green_phase_for_lane(tlsID, laneIndex)
                 if desired_phase is None:

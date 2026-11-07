@@ -14,7 +14,7 @@ Sumo_config = [
 traci.start(Sumo_config)
 
 DETECTION_DISTANCE = 50.0
-TIME_TO_CLEAR = 3.0   # seconds per vehicle to clear
+TIME_TO_CLEAR = 3.5   # seconds per vehicle to clear
 STARTUP_LOST_TIME = 2.5    # seconds start-up lost time for queue startup
 MIN_GREEN_TIME = 5.0       # minimum baseline green time
 
@@ -123,6 +123,10 @@ def process_bus(adjusted_tls, previous_phases, step):
 
         if next_tls:
             tlsID, laneIndex, distance, state = next_tls[0]
+
+            if tlsID != TLS_NAME:
+                continue
+
             lane_id = traci.vehicle.getLaneID(veh)
 
             if distance <= DETECTION_DISTANCE and not is_at_stop:
