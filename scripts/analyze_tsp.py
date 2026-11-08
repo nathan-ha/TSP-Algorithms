@@ -4,6 +4,7 @@ import xml.etree.ElementTree as ET
 import matplotlib.pyplot as plt
 import pandas as pd
 import numpy as np
+import random
 
 from logic_no_tsp import BaselineLogic
 from logic_communication_tsp import CommunicationTSP
@@ -99,10 +100,10 @@ def parse_tripinfo_data(tripinfo_file):
 
     return {
         "bus_delay": avg_bus_delay,
-        "bus_fuel": avg_bus_fuel / 1e3,       # mg -> g (or mL -> L)
-        "bus_co2": avg_bus_co2 / 1e3,         # mg -> g
+        "bus_fuel": avg_bus_fuel / 1000,       # mg -> g
+        "bus_co2": avg_bus_co2 / 1000,         # mg -> g
         "avg_cross_delay": avg_cross_delay,
-        "total_fuel": overall_fuel / 1e6,     # mg -> kg (or L)
+        "total_fuel": overall_fuel / 1e6,     # mg -> kg
         "total_co2": overall_co2 / 1e6        # mg -> kg
     }
 
@@ -112,10 +113,11 @@ def parse_tripinfo_data(tripinfo_file):
 def run_monte_carlo_experiments():
     results = []
     sample_trajectories = {}
+    random.seed(42)
 
     for scale in CONGESTION_LEVELS:
         for seed in range(NUM_MONTE_CARLO):
-            random_seed = 42 + seed * 10
+            random_seed = random.randint(0, 1e6)
             
             for key, strat in STRATEGIES.items():
                 print(f"[Traffic Load {scale}x | Seed {random_seed}] Executing Strategy: {strat['label']}...")
@@ -213,7 +215,7 @@ def plot_monte_carlo_results(df, trajectories):
                      marker=markers[idx % len(markers)], linewidth=2, capsize=4, label=strat['label'])
     ax3.set_title("Total Network Fuel Consumption (HBEFA)", fontsize=11, fontweight='bold')
     ax3.set_xlabel("Congestion Scale Factor")
-    ax3.set_ylabel("Total System Fuel (kg / L)")
+    ax3.set_ylabel("Total System Fuel (kg)")
     ax3.legend()
 
     # 4. HBEFA CO2 Emissions (Total System)
