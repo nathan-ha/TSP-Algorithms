@@ -5,31 +5,16 @@ import matplotlib.pyplot as plt
 import pandas as pd
 import numpy as np
 
-# Verify SUMO Environment Setup
-if 'SUMO_HOME' in os.environ:
-    sys.path.append(os.path.join(os.environ['SUMO_HOME'], 'tools'))
-    import traci
-else:
-    sys.exit("Please declare environment variable 'SUMO_HOME'")
-
-# Import Custom TSP Handlers
 from logic_no_tsp import BaselineLogic
 from logic_communication_tsp import CommunicationTSP
-# Ensure these script files are present in the run directory
-try:
-    from logic_queue_tsp import QueueTSP
-except ImportError:
-    QueueTSP = BaselineLogic
-try:
-    from logic_cloud_tsp import CloudTSP
-except ImportError:
-    CloudTSP = BaselineLogic
+from logic_queue_tsp import QueueTSP
+from logic_cloud_tsp import CloudTSP
 
 # -----------------------------------------------------------------------------
 # MONTE CARLO & SIMULATION CONFIGURATION
 # -----------------------------------------------------------------------------
-NUM_MONTE_CARLO = 5
-CONGESTION_LEVELS = [0.5, 1.0, 1.5]  # Traffic demand scaling factors
+NUM_MONTE_CARLO = 3
+CONGESTION_LEVELS = [0.5, 1.0, 2.0]  # Traffic demand scaling factors
 BASE_SUMO_CFG = "sumo/osm.sumocfg"
 TARGET_TLS = "GS_cluster_5910933593_9013582988"
 

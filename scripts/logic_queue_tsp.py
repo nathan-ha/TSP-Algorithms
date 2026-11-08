@@ -4,13 +4,11 @@ class QueueTSP:
     def __init__(
         self,
         target_tls="GS_cluster_5910933593_9013582988",
-        detection_distance=50.0,
         time_to_clear=3.5,
         startup_lost_time=2.5,
         min_green_time=5.0
     ):
         self.target_tls = target_tls
-        self.detection_distance = detection_distance
         self.time_to_clear = time_to_clear
         self.startup_lost_time = startup_lost_time
         self.min_green_time = min_green_time
@@ -123,7 +121,7 @@ class QueueTSP:
 
                 lane_id = traci_inst.vehicle.getLaneID(veh)
 
-                if distance <= self.detection_distance and not is_at_stop:
+                if not is_at_stop:
                     desired_phase = self.find_green_phase_for_lane(traci_inst, tlsID, laneIndex)
                     if desired_phase is None:
                         continue
