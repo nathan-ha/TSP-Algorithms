@@ -1,59 +1,38 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
-<!-- generated on 2026-10-27 21:29:58.355316 by Eclipse SUMO gtfs2pt.py v1_28_0+0000-daf91b55789
+<!-- generated on 2026-11-06 18:26:50.626122 by Eclipse SUMO gtfs2pt.py v1_28_0+0000-daf91b55789
 <configuration>
     <gtfs value="rta_gtfs.zip"/>
-    <date value="20261020"/>
+    <date value="20261105"/>
     <modes value="bus"/>
-    <bbox value="-117.374594,33.964581,-117.328889,33.985674"/>
+    <begin value="25200.0"/>
+    <end value="54000.0"/>
     <network value="C:\Users\n\repos\sumo tsp project\sumo\osm_cr_tl.net.xml"/>
     <sort value="True"/>
 </configuration>
 -->
 
 <additional xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://sumo.dlr.de/xsd/additional_file.xsd">
-    <busStop id="1020.14" lane="610355621#0_0" startPos="197.33" endPos="210.33" friendlyPos="true" name="UCR at Bannockburn Village"/>
+    <busStop id="1020.0" lane="626283151#1_0" startPos="161.47" endPos="174.47" friendlyPos="true" name="University + Chicago"/>
+    <busStop id="1020.1" lane="474689216_0" startPos="21.80" endPos="34.80" friendlyPos="true" name="University + Cranford"/>
+    <busStop id="1020.2" lane="626800306#0_0" startPos="37.42" endPos="50.42" friendlyPos="true" name="Iowa + University"/>
+    <busStop id="1020.3" lane="1351950250#0_0" startPos="17.56" endPos="30.56" friendlyPos="true" name="Iowa + Linden (University Village Tower)"/>
+    <busStop id="1020.4" lane="474901035#0_0" startPos="22.53" endPos="35.53" friendlyPos="true" name="Blaine + Iowa"/>
+    <busStop id="1020.7" lane="610355621#0_0" startPos="197.33" endPos="210.33" friendlyPos="true" name="UCR at Bannockburn Village"/>
     <busStop id="1043020.1" lane="652562907#0_0" startPos="33.63" endPos="46.63" friendlyPos="true" name="University Ave. + University Village"/>
     <busStop id="1043020.2" lane="-626283217_0" startPos="0.00" endPos="13.00" friendlyPos="true" name="University + Cranford"/>
     <busStop id="1043020.3" lane="626284345#0_0" startPos="18.70" endPos="31.70" friendlyPos="true" name="University + Chicago"/>
-    <busStop id="1043020.4" lane="626288023#0_0" startPos="12.86" endPos="25.86" friendlyPos="true" name="University + Ottawa"/>
-    <busStop id="1043020.5" lane="626288021_0" startPos="17.21" endPos="30.21" friendlyPos="true" name="University + Kansas"/>
-    <busStop id="1043020.6" lane="626288789#0_0" startPos="28.21" endPos="41.21" friendlyPos="true" name="University + Eucalyptus"/>
-    <busStop id="1043020.7" lane="626288788#0_0" startPos="8.26" endPos="21.26" friendlyPos="true" name="University + Victoria"/>
-    <busStop id="1043020.8" lane="-758522546_0" startPos="19.42" endPos="32.42" friendlyPos="true" name="University + Park"/>
-    <busStop id="1043020.9" lane="7064947_0" startPos="0.00" endPos="13.00" friendlyPos="true" name="Vine St. Mobility Hub"/>
-    <busStop id="1788020.trimmed.0" lane="474890056#0_0" startPos="15.07" endPos="28.07" friendlyPos="true" name="University + Lemon"/>
-    <busStop id="2038020.trimmed.0" lane="626283151#0_0" startPos="10.27" endPos="23.27" friendlyPos="true" name="University + Ottawa"/>
-    <busStop id="2038020.trimmed.1" lane="626283151#1_0" startPos="161.47" endPos="174.47" friendlyPos="true" name="University + Chicago"/>
-    <busStop id="2038020.trimmed.2" lane="474689216_0" startPos="21.80" endPos="34.80" friendlyPos="true" name="University + Cranford"/>
-    <busStop id="2038020.trimmed.3" lane="626800306#0_0" startPos="37.42" endPos="50.42" friendlyPos="true" name="Iowa + University"/>
-    <busStop id="2038020.trimmed.4" lane="1351950250#0_0" startPos="17.56" endPos="30.56" friendlyPos="true" name="Iowa + Linden (University Village Tower)"/>
-    <busStop id="2038020.trimmed.5" lane="474901035#0_0" startPos="22.53" endPos="35.53" friendlyPos="true" name="Blaine + Iowa"/>
-    <busStop id="1071020.8" lane="474882809_0" startPos="53.83" endPos="66.83" friendlyPos="true" name="Mission Inn + Comer"/>
-    <busStop id="1071020.9" lane="610399401#0_0" startPos="96.43" endPos="109.43" friendlyPos="true" name="University + Park"/>
-    <busStop id="1101020.6" lane="541635193_0" startPos="0.00" endPos="13.00" friendlyPos="true" name="Lemon + 12th (Riverside County Bldg.)"/>
-    <busStop id="1101020.7" lane="-474890057#1_0" startPos="67.09" endPos="80.09" friendlyPos="true" name="Lemon + University"/>
-    <busStop id="1091020.1" lane="80565442#0_0" startPos="160.35" endPos="173.35" friendlyPos="true" name="Market + Sixth"/>
-    <busStop id="1040020.0" lane="474890053#0_0" startPos="4.76" endPos="17.76" friendlyPos="true" name="Orange + University"/>
-    <busStop id="1040020.1" lane="-541635193_0" startPos="7.22" endPos="20.22" friendlyPos="true" name="Orange + Tenth"/>
-    <busStop id="1040020.2" lane="1443624057_0" startPos="336.68" endPos="349.68" friendlyPos="true" name="14th + Howard"/>
-    <busStop id="1040020.7" lane="475159095#0_0" startPos="0.00" endPos="13.00" friendlyPos="true" name="Chicago + 12th"/>
-    <busStop id="1040020.8" lane="474688712_0" startPos="69.56" endPos="82.56" friendlyPos="true" name="Chicago + University"/>
-    <busStop id="1040020.9" lane="-474688715_0" startPos="29.86" endPos="42.86" friendlyPos="true" name="Chicago + Linden"/>
-    <busStop id="1040020.10" lane="-474899872_0" startPos="29.49" endPos="42.49" friendlyPos="true" name="Chicago + Third St."/>
+    <busStop id="1101020.1" lane="-474899872_0" startPos="22.38" endPos="35.38" friendlyPos="true" name="Third + Chicago"/>
+    <busStop id="1040020.0" lane="475159095#0_0" startPos="0.00" endPos="13.00" friendlyPos="true" name="Chicago + 12th"/>
+    <busStop id="1040020.1" lane="474688712_0" startPos="69.56" endPos="82.56" friendlyPos="true" name="Chicago + University"/>
+    <busStop id="1040020.2" lane="-474688715_0" startPos="29.86" endPos="42.86" friendlyPos="true" name="Chicago + Linden"/>
     <busStop id="1218020.0" lane="474899872_0" startPos="23.71" endPos="36.71" friendlyPos="true" name="Chicago + Third St."/>
     <busStop id="1218020.1" lane="474899873_0" startPos="248.95" endPos="261.95" friendlyPos="true" name="Chicago + Linden"/>
     <busStop id="1218020.2" lane="475159102_0" startPos="25.24" endPos="38.24" friendlyPos="true" name="Chicago + University"/>
     <busStop id="1218020.3" lane="125135481_0" startPos="0.00" endPos="13.00" friendlyPos="true" name="Chicago + 12th"/>
-    <busStop id="1086020.0" lane="-474901034_0" startPos="101.55" endPos="114.55" friendlyPos="true" name="Iowa + Blaine (Stop N Go Store)"/>
-    <busStop id="1086020.1" lane="1351950253_0" startPos="21.04" endPos="34.04" friendlyPos="true" name="Iowa + Linden"/>
-    <busStop id="1086020.2" lane="1352296463_0" startPos="33.93" endPos="46.93" friendlyPos="true" name="Iowa + University Village"/>
-    <busStop id="1104020.0" lane="474881766#0_0" startPos="0.00" endPos="13.00" friendlyPos="true" name="University + Park"/>
-    <busStop id="1104020.1" lane="626282700#0_0" startPos="0.00" endPos="13.00" friendlyPos="true" name="University + Victoria"/>
-    <busStop id="1104020.2" lane="626283152#0_0" startPos="25.59" endPos="38.59" friendlyPos="true" name="University + Eucalyptus"/>
-    <busStop id="1104020.3" lane="626283158_0" startPos="4.76" endPos="17.76" friendlyPos="true" name="University + Kansas"/>
-    <busStop id="1009020.0" lane="35141709_0" startPos="590.93" endPos="603.93" friendlyPos="true" name="Vine St. Mobility Hub"/>
-    <busStop id="100020.1" lane="106624244_0" startPos="261.07" endPos="274.07" friendlyPos="true" name="Kim Wilcox Dr  + Canyon Crest"/>
-    <busStop id="1013020.1" lane="7033052_0" startPos="20.12" endPos="33.12" friendlyPos="true" name="Kim Wilcox Dr + University"/>
-    <busStop id="1622020.0" lane="474890057#0_0" startPos="0.00" endPos="13.00" friendlyPos="true" name="Lemon + University"/>
+    <busStop id="147020.0" lane="-474901034_0" startPos="101.55" endPos="114.55" friendlyPos="true" name="Iowa + Blaine (Stop N Go Store)"/>
+    <busStop id="147020.1" lane="1351950253_0" startPos="21.04" endPos="34.04" friendlyPos="true" name="Iowa + Linden"/>
+    <busStop id="147020.2" lane="1352296463_0" startPos="33.93" endPos="46.93" friendlyPos="true" name="Iowa + University Village"/>
+    <busStop id="100020.0" lane="106624244_0" startPos="261.07" endPos="274.07" friendlyPos="true" name="Kim Wilcox Dr  + Canyon Crest"/>
+    <busStop id="1100020.1" lane="7033052_0" startPos="20.12" endPos="33.12" friendlyPos="true" name="Kim Wilcox Dr + University"/>
 </additional>

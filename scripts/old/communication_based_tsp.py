@@ -8,9 +8,8 @@ TLS_NAME = "GS_cluster_5910933593_9013582988"
 Sumo_config = [
     'sumo-gui',
     '-c', 'sumo/osm.sumocfg',
-    '--step-length', '0.25',
+    '--step-length', '1',
     '--delay', '0',
-    '--lateral-resolution', '0.1'
 ]
 
 traci.start(Sumo_config)
@@ -18,7 +17,6 @@ traci.start(Sumo_config)
 DETECTION_DISTANCE = 50.0
 adjusted_tls = {}     # Tracks active intervention per TLS
 previous_phases = {}  # Stores pre-intervention phase index
-logic_backup = {}     # Stores copy of original Logic definitions
 step = 0
 
 
@@ -100,6 +98,9 @@ def process_bus(step):
 
         if next_tls:
             tlsID, laneIndex, distance, state = next_tls[0]
+
+            if tlsID != TLS_NAME:
+                continue
 
             if distance <= DETECTION_DISTANCE and not is_at_stop:
                 desired_phase = find_green_phase_for_lane(tlsID, laneIndex)
