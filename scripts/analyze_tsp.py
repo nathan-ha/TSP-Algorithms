@@ -13,11 +13,9 @@ from logic_communication_tsp import CommunicationTSP
 from logic_queue_tsp import QueueTSP
 from logic_cloud_tsp import CloudTSP
 
-# -----------------------------------------------------------------------------
-# MONTE CARLO & SIMULATION CONFIGURATION
-# -----------------------------------------------------------------------------
-NUM_MONTE_CARLO = 5
-CONGESTION_LEVELS = [1.0, 5.0, 10.0, 20.0]  # Traffic demand scaling factors
+
+NUM_MONTE_CARLO = 2
+CONGESTION_LEVELS = [0.5, 1.0, 2.0, 4.0]  # Traffic demand scaling factors
 BASE_SUMO_CFG = "sumo/osm.sumocfg"
 TARGET_TLS = "GS_cluster_5910933593_9013582988"
 
@@ -40,10 +38,6 @@ STRATEGIES = {
         "factory": lambda: CloudTSP(target_tls=TARGET_TLS)
     }
 }
-
-# -----------------------------------------------------------------------------
-# XML DATA EXTRACTION PIPELINE
-# -----------------------------------------------------------------------------
 
 def parse_tripinfo_data(tripinfo_file):
     """Parses tripinfo XML for travel times, delay (timeLoss), HBEFA fuel & emissions."""
@@ -88,9 +82,6 @@ def parse_tripinfo_data(tripinfo_file):
         "total_co2": overall_co2 / 1e6        # mg -> kg
     }
 
-# -----------------------------------------------------------------------------
-# EXPERIMENTAL RUNNER
-# -----------------------------------------------------------------------------
 def run_monte_carlo_experiments():
     results = []
     random.seed(42)
@@ -156,9 +147,7 @@ def run_monte_carlo_experiments():
 
     return pd.DataFrame(results)
 
-# -----------------------------------------------------------------------------
-# STATISTICAL VISUALIZATION
-# -----------------------------------------------------------------------------
+
 def plot_monte_carlo_results(df):
     fig, axes = plt.subplots(2, 2, figsize=(16, 12))
     plt.style.use('seaborn-v0_8-whitegrid' if 'seaborn-v0_8-whitegrid' in plt.style.available else 'default')
