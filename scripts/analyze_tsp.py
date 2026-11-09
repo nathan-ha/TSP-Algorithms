@@ -1,10 +1,10 @@
 import os
-import sys
+import random
+import traci
 import xml.etree.ElementTree as ET
 import matplotlib.pyplot as plt
 import pandas as pd
 import numpy as np
-import random
 
 from logic_no_tsp import BaselineLogic
 from logic_communication_tsp import CommunicationTSP
@@ -15,7 +15,7 @@ from logic_cloud_tsp import CloudTSP
 # MONTE CARLO & SIMULATION CONFIGURATION
 # -----------------------------------------------------------------------------
 NUM_MONTE_CARLO = 3
-CONGESTION_LEVELS = [0.5, 1.0, 2.0]  # Traffic demand scaling factors
+CONGESTION_LEVELS = [1.0, 5.0, 10.0, 20.0]  # Traffic demand scaling factors
 BASE_SUMO_CFG = "sumo/osm.sumocfg"
 TARGET_TLS = "GS_cluster_5910933593_9013582988"
 
@@ -27,7 +27,7 @@ STRATEGIES = {
     },
     "Comm_TSP": {
         "label": "Communication-Based TSP",
-        "factory": lambda: CommunicationTSP(target_tls=TARGET_TLS, detection_distance=50.0)
+        "factory": lambda: CommunicationTSP(target_tls=TARGET_TLS)
     },
     "Queue_TSP": {
         "label": "Queue-Based TSP",
@@ -42,28 +42,6 @@ STRATEGIES = {
 # -----------------------------------------------------------------------------
 # XML DATA EXTRACTION PIPELINE
 # -----------------------------------------------------------------------------
-def parse_fcd_trajectories(fcd_file):
-    """Extracts (time, position, speed) trajectory for the bus from FCD output."""
-    if not os.path.exists(fcd_file):
-        return np.array([]), np.array([]), np.array([])
-    
-    tree = ET.parse(fcd_file)
-    root = tree.getroot()
-    times, positions, speeds = [], [], []
-
-    for timestep in root.findall('timestep'):
-        t = float(timestep.get('time'))
-        for vehicle in timestep.findall('vehicle'):
-            vtype = vehicle.get('type', '')
-            vid = vehicle.get('id', '')
-            # Match bus vehicle type or specific ID prefix
-            if 'bus' in vtype.lower() or 'bus' in vid.lower():
-                times.append(t)
-                positions.append(float(vehicle.get('pos')))
-                speeds.append(float(vehicle.get('speed')))
-
-    return np.array(times), np.array(positions), np.array(speeds)
-
 
 def parse_tripinfo_data(tripinfo_file):
     """Parses tripinfo XML for travel times, delay (timeLoss), HBEFA fuel & emissions."""
@@ -100,8 +78,8 @@ def parse_tripinfo_data(tripinfo_file):
 
     return {
         "bus_delay": avg_bus_delay,
-        "bus_fuel": avg_bus_fuel / 1000,       # mg -> g
-        "bus_co2": avg_bus_co2 / 1000,         # mg -> g
+        "bus_fuel": avg_bus_fuel / 1e6,       # mg -> kg
+        "bus_co2": avg_bus_co2 / 1e6,         # mg -> kg
         "avg_cross_delay": avg_cross_delay,
         "total_fuel": overall_fuel / 1e6,     # mg -> kg
         "total_co2": overall_co2 / 1e6        # mg -> kg
@@ -112,12 +90,11 @@ def parse_tripinfo_data(tripinfo_file):
 # -----------------------------------------------------------------------------
 def run_monte_carlo_experiments():
     results = []
-    sample_trajectories = {}
     random.seed(42)
 
     for scale in CONGESTION_LEVELS:
         for seed in range(NUM_MONTE_CARLO):
-            random_seed = random.randint(0, 1e6)
+            random_seed = random.randint(0, 1000)
             
             for key, strat in STRATEGIES.items():
                 print(f"[Traffic Load {scale}x | Seed {random_seed}] Executing Strategy: {strat['label']}...")
@@ -143,8 +120,8 @@ def run_monte_carlo_experiments():
                 step = 0
 
                 while traci.simulation.getMinExpectedNumber() > 0:
-                    tsp_instance.apply_tsp_logic(traci, step)
                     traci.simulationStep()
+                    tsp_instance.apply_tsp_logic(traci, step)
                     step += 1
 
                 traci.close()
@@ -159,37 +136,35 @@ def run_monte_carlo_experiments():
                 })
                 results.append(data)
 
-                # Store trajectory sample for 1.0x demand baseline seed 0
-                if scale == 1.0 and seed == 0:
-                    t, pos, spd = parse_fcd_trajectories(fcd_out)
-                    sample_trajectories[key] = (t, pos, spd)
 
                 # Cleanup XML outputs to save disk space
                 if os.path.exists(fcd_out): os.remove(fcd_out)
                 if os.path.exists(trip_out): os.remove(trip_out)
 
-    return pd.DataFrame(results), sample_trajectories
+    return pd.DataFrame(results)
 
 # -----------------------------------------------------------------------------
 # STATISTICAL VISUALIZATION
 # -----------------------------------------------------------------------------
-def plot_monte_carlo_results(df, trajectories):
+def plot_monte_carlo_results(df):
     fig, axes = plt.subplots(2, 2, figsize=(16, 12))
     plt.style.use('seaborn-v0_8-whitegrid' if 'seaborn-v0_8-whitegrid' in plt.style.available else 'default')
+    scales = CONGESTION_LEVELS
 
-    # 1. Bus Distance-Time Trajectories (Base 1.0x Load)
+    # HBEFA Fuel Consumption (Bus only)
     ax1 = axes[0, 0]
-    for key, (t, pos, _) in trajectories.items():
-        if len(t) > 0:
-            ax1.plot(t, pos, label=STRATEGIES[key]["label"], linewidth=2)
-    ax1.set_title("Bus Corridor Trajectories (1.0x Congestion)", fontsize=11, fontweight='bold')
-    ax1.set_xlabel("Time (s)")
-    ax1.set_ylabel("Position along Corridor (m)")
+    markers = ['o', 's', '^', 'D']
+    for idx, (key, strat) in enumerate(STRATEGIES.items()):
+        sub_df = df[df['logic'] == key].groupby('scale').agg({'bus_fuel': ['mean', 'std']})
+        ax1.errorbar(scales, sub_df['bus_fuel']['mean'], yerr=sub_df['bus_fuel']['std'], 
+                     marker=markers[idx % len(markers)], linewidth=2, capsize=4, label=strat['label'])
+    ax1.set_title("Total Bus Fuel Consumption (HBEFA)", fontsize=11, fontweight='bold')
+    ax1.set_xlabel("Congestion Scale Factor")
+    ax1.set_ylabel("Total Fuel (kg)")
     ax1.legend()
 
-    # 2. Bus Delay Savings vs Cross-Street Delay Penalties
+    # Bus Time Loss
     ax2 = axes[0, 1]
-    scales = CONGESTION_LEVELS
     x = np.arange(len(scales))
     width = 0.20
 
@@ -206,7 +181,7 @@ def plot_monte_carlo_results(df, trajectories):
     ax2.set_ylabel("Bus Time Loss / Delay (s)")
     ax2.legend()
 
-    # 3. HBEFA Fuel Consumption (Total System)
+    # HBEFA Fuel Consumption (Total System)
     ax3 = axes[1, 0]
     markers = ['o', 's', '^', 'D']
     for idx, (key, strat) in enumerate(STRATEGIES.items()):
@@ -218,7 +193,7 @@ def plot_monte_carlo_results(df, trajectories):
     ax3.set_ylabel("Total System Fuel (kg)")
     ax3.legend()
 
-    # 4. HBEFA CO2 Emissions (Total System)
+    # HBEFA CO2 Emissions (Total System)
     ax4 = axes[1, 1]
     for idx, (key, strat) in enumerate(STRATEGIES.items()):
         sub_df = df[df['logic'] == key].groupby('scale').agg({'total_co2': ['mean', 'std']})
@@ -234,6 +209,6 @@ def plot_monte_carlo_results(df, trajectories):
     plt.show()
 
 if __name__ == "__main__":
-    df_results, trajectories = run_monte_carlo_experiments()
+    df_results = run_monte_carlo_experiments()
     df_results.to_csv("tsp_monte_carlo_results.csv", index=False)
-    plot_monte_carlo_results(df_results, trajectories)
+    plot_monte_carlo_results(df_results)
