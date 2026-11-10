@@ -11,12 +11,10 @@ class CloudTSP:
         """Dynamically finds the correct green phase for a specific bus's lane."""
         logic = traci_inst.trafficlight.getCompleteRedYellowGreenDefinition(tlsID)[0]
         
-        # Priority green ('G')
         for phase_idx, phase in enumerate(logic.phases):
             if phase.state[laneIndex] == 'G':
                 return phase_idx
                 
-        # Yielding green ('g')
         for phase_idx, phase in enumerate(logic.phases):
             if phase.state[laneIndex] == 'g':
                 return phase_idx
@@ -59,18 +57,19 @@ class CloudTSP:
                         speed = max(traci_inst.vehicle.getSpeed(veh), 1.0) 
                         eta = distance / speed
                         
-                        # GREEN EXTENSION
+                        # Green Extension
                         if current_phase == desired_phase:
+                            # Is already green naturally
                             if self.adjusted_tls.get(tlsID) != 'ACTIVE':
                                 next_switch = traci_inst.trafficlight.getNextSwitch(tlsID)
                                 remaining_green = next_switch - current_time
-                                
+                                # Extend green until bus passes
                                 if remaining_green < (eta + self.time_buffer):
                                     new_duration = eta + self.time_buffer
                                     traci_inst.trafficlight.setPhaseDuration(tlsID, new_duration)
                                     self.adjusted_tls[tlsID] = 'ACTIVE'
 
-                        # EARLY GREEN (Truncate conflicting green)
+                        # Early green
                         elif 'G' in current_phase_state or 'g' in current_phase_state:
                             traci_inst.trafficlight.setPhaseDuration(tlsID, 0)
                             self.adjusted_tls[tlsID] = 'TRUNCATED'

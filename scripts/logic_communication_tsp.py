@@ -37,25 +37,31 @@ class CommunicationTSP:
         phases = traci_inst.trafficlight.getAllProgramLogics(tlsID)[0].phases
         state = phases[current_phase].state
         is_yellow = "y" in state.lower()
+        # We force a yellow light when we trigger an early green
         waiting_on_yellow = self.adjusted_tls.get(tlsID, False)
 
+        # Yellow is not locked in
         if not waiting_on_yellow:
             if is_yellow:
                 self.adjusted_tls[tlsID] = True
                 self.previous_phases[tlsID] = current_phase
+            # Cross street is green, skip to yellow light
             elif "G" in state or "g" in state:
                 yellow = self._next_yellow(phases, current_phase)
                 if yellow is not None:
                     self.previous_phases[tlsID] = current_phase
                     traci_inst.trafficlight.setPhase(tlsID, yellow)
                     self.adjusted_tls[tlsID] = True
+            # Already red light, we don't need to force a yellow
             else:
                 traci_inst.trafficlight.setPhase(tlsID, desired_phase)
+        # We previously forced a yellow
         else:
             remaining = (
                 traci_inst.trafficlight.getNextSwitch(tlsID)
                 - traci_inst.simulation.getTime()
             )
+            # If yellow is done or almost done, force the green light
             if not is_yellow or remaining <= traci_inst.simulation.getDeltaT():
                 traci_inst.trafficlight.setPhase(tlsID, desired_phase)
                 self.adjusted_tls[tlsID] = False

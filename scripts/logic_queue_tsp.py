@@ -6,13 +6,11 @@ class QueueTSP:
         self,
         target_tls="GS_cluster_5910933593_9013582988",
         time_to_clear=3.5,
-        startup_lost_time=2.5,
         min_green_time=5.0,
-        detection_distance=150.0,  # Max distance to trigger TSP
+        detection_distance=50.0,
     ):
         self.target_tls = target_tls
         self.time_to_clear = time_to_clear
-        self.startup_lost_time = startup_lost_time
         self.min_green_time = min_green_time
         self.detection_distance = detection_distance
 
@@ -47,11 +45,7 @@ class QueueTSP:
                 if veh_pos > bus_pos and speed < 0.1:
                     queue_count += 1
 
-        clearance_interval = (
-            self.startup_lost_time
-            + (queue_count * self.time_to_clear)
-            + self.min_green_time
-        )
+        clearance_interval = (queue_count * self.time_to_clear) + self.min_green_time
         return queue_count, clearance_interval
 
     def _next_yellow(self, phases, start):
@@ -72,11 +66,13 @@ class QueueTSP:
         phases = traci_inst.trafficlight.getAllProgramLogics(tlsID)[0].phases
         state = phases[current_phase].state
         is_yellow = "y" in state.lower()
-        waiting_on_yellow = self.yellow_locks.get(tlsID, False)
+        waiting_on_yellow = self.yellow_locks.get(tlsID)
 
         if not waiting_on_yellow:
             if is_yellow:
+                # Force to wait for yellow to finish
                 self.yellow_locks[tlsID] = True
+            # Cross street traffic is green
             elif "G" in state or "g" in state:
                 yellow = self._next_yellow(phases, current_phase)
                 if yellow is not None:
@@ -84,14 +80,17 @@ class QueueTSP:
                         self.previous_phases[tlsID] = current_phase
                     traci_inst.trafficlight.setPhase(tlsID, yellow)
                     self.yellow_locks[tlsID] = True
+            # Red light
             else:
                 traci_inst.trafficlight.setPhase(tlsID, desired_phase)
                 traci_inst.trafficlight.setPhaseDuration(tlsID, clearance_duration)
+        # Yello light is locked
         else:
             remaining = (
                 traci_inst.trafficlight.getNextSwitch(tlsID)
                 - traci_inst.simulation.getTime()
             )
+            # If yellow light is done or will be done within a step
             if not is_yellow or remaining <= traci_inst.simulation.getDeltaT():
                 traci_inst.trafficlight.setPhase(tlsID, desired_phase)
                 traci_inst.trafficlight.setPhaseDuration(tlsID, clearance_duration)
