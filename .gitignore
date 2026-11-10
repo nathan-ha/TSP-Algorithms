@@ -1,2 +1,3 @@
 sumo/trajectories.xml
 sumo/emissions.xml
+*.pyc

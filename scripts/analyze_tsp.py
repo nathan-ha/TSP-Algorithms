@@ -14,7 +14,7 @@ from logic_queue_tsp import QueueTSP
 from logic_cloud_tsp import CloudTSP
 
 
-NUM_MONTE_CARLO = 2
+NUM_MONTE_CARLO = 1
 CONGESTION_LEVELS = [0.5, 1.0, 2.0, 4.0]  # Traffic demand scaling factors
 BASE_SUMO_CFG = "sumo/osm.sumocfg"
 TARGET_TLS = "GS_cluster_5910933593_9013582988"
@@ -99,7 +99,6 @@ def run_monte_carlo_experiments():
 
                 trip_out = f"trip_{key}_s{scale}_r{seed_idx}.xml"
 
-                # Command line invocation enabling SUMO HBEFA emissions
                 sumo_cmd = [
                     "sumo", "-c", BASE_SUMO_CFG,
                     "--tripinfo-output", trip_out,
@@ -118,10 +117,12 @@ def run_monte_carlo_experiments():
 
                 traci.start(sumo_cmd)
                 
-                # Instantiate logic object per simulation run
+                # Instantiate desired class
+                # example: tsp_instance = CommunicationTSP(target_tls=TARGET_TLS)
                 tsp_instance = strat["factory"]()
                 step = 0
 
+                # Run SUMO simulation
                 try:
                     while traci.simulation.getMinExpectedNumber() > 0:
                         traci.simulationStep()
@@ -144,11 +145,13 @@ def run_monte_carlo_experiments():
                 # Cleanup XML outputs to save disk space
                 if os.path.exists(trip_out): os.remove(trip_out)
                 runs += 1
+                print(f"Completed round {runs}")
 
     return pd.DataFrame(results)
 
 
 def plot_monte_carlo_results(df):
+    print("Plotting data...")
     fig, axes = plt.subplots(2, 2, figsize=(16, 12))
     plt.style.use('seaborn-v0_8-whitegrid' if 'seaborn-v0_8-whitegrid' in plt.style.available else 'default')
     scales = CONGESTION_LEVELS
@@ -195,20 +198,20 @@ def plot_monte_carlo_results(df):
     ax3.set_ylabel("Total System Fuel (kg)")
     ax3.legend()
 
-    # HBEFA CO2 Emissions (Total System)
+    # HBEFA CO2 Emissions (Bus only)
     ax4 = axes[1, 1]
     for idx, (key, strat) in enumerate(STRATEGIES.items()):
-        sub_df = df[df['logic'] == key].groupby('scale').agg({'total_co2': ['mean', 'std']}).fillna(0)
-        ax4.errorbar(scales, sub_df['total_co2']['mean'], yerr=sub_df['total_co2']['std'], 
+        sub_df = df[df['logic'] == key].groupby('scale').agg({'avg_bus_co2': ['mean', 'std']}).fillna(0)
+        ax4.errorbar(scales, sub_df['avg_bus_co2']['mean'], yerr=sub_df['avg_bus_co2']['std'], 
                      marker=markers[idx % len(markers)], linestyle='--', linewidth=2, capsize=4, label=strat['label'])
-    ax4.set_title("Total Network CO2 Emissions (HBEFA)", fontsize=11, fontweight='bold')
+    ax4.set_title("Bus CO2 Emissions (HBEFA)", fontsize=11, fontweight='bold')
     ax4.set_xlabel("Congestion Scale Factor")
     ax4.set_ylabel("Total System CO2 (kg)")
     ax4.legend()
 
     plt.tight_layout()
     plt.savefig("tsp_monte_carlo_performance.png", dpi=300)
-    plt.show()
+    plt.close()
 
 
 if __name__ == "__main__":
