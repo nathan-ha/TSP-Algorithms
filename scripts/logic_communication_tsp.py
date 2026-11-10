@@ -5,7 +5,7 @@ class CommunicationTSP:
     def __init__(
         self,
         target_tls="GS_cluster_5910933593_9013582988",
-        detection_distance=150.0,
+        detection_distance=100.0,
         green_duration=20.0,     
     ):
         self.target_tls = target_tls

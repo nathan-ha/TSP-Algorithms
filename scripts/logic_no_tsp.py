@@ -5,7 +5,6 @@ class BaselineLogic:
         self.target_tls = target_tls
 
     def apply_tsp_logic(self, traci_inst, step):
-        # Baseline: Pure SUMO actuation without TraCI signal intervention
         pass
 
 if __name__ == "__main__":

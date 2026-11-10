@@ -14,12 +14,11 @@ from logic_queue_tsp import QueueTSP
 from logic_cloud_tsp import CloudTSP
 
 
-NUM_MONTE_CARLO = 1
+NUM_MONTE_CARLO = 3
 CONGESTION_LEVELS = [0.5, 1.0, 2.0, 4.0]  # Traffic demand scaling factors
 BASE_SUMO_CFG = "sumo/osm.sumocfg"
 TARGET_TLS = "GS_cluster_5910933593_9013582988"
 
-# Map strategies to their instantiator classes
 STRATEGIES = {
     "No_TSP": {
         "label": "Baseline (No TSP)",
@@ -144,8 +143,8 @@ def run_monte_carlo_experiments():
 
                 # Cleanup XML outputs to save disk space
                 if os.path.exists(trip_out): os.remove(trip_out)
-                runs += 1
                 print(f"Completed round {runs}")
+                runs += 1
 
     return pd.DataFrame(results)
 
