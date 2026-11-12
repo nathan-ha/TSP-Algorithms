@@ -433,7 +433,7 @@
         <param key="gtfs.route_name" value="13"/>
         <param key="gtfs.trip_headsign" value="West to Galleria at Tyler Mall"/>
     </vehicle>
-    <vehicle id="1192020.0" route="1192020" type="bus" depart="3700" line="16#4">
+    <!-- <vehicle id="1192020.0" route="1192020" type="bus" depart="3700" line="16#4">
         <param key="gtfs.route_name" value="16"/>
         <param key="gtfs.trip_headsign" value="West to UC Riverside"/>
     </vehicle>
@@ -972,7 +972,7 @@
     <vehicle id="955020.0" route="955020" type="bus" depart="21595" line="14#8">
         <param key="gtfs.route_name" value="14"/>
         <param key="gtfs.trip_headsign" value="West to Galleria at Tyler"/>
-    </vehicle>
+    </vehicle> -->
     <!-- <vehicle id="1966020.0" route="1057020" type="bus" depart="21660" line="1#2">
         <param key="gtfs.route_name" value="1"/>
         <param key="gtfs.trip_headsign" value="East to UCR via Riverside Vine St Hub"/>
