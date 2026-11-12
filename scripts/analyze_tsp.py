@@ -14,8 +14,8 @@ from logic_communication_tsp import CommunicationTSP
 from logic_queue_tsp import QueueTSP
 from logic_cloud_tsp import CloudTSP
 
-NUM_MONTE_CARLO = 1
-CONGESTION_LEVELS = [1.0, 4.0]  # Traffic demand scaling factors
+NUM_MONTE_CARLO = 2
+CONGESTION_LEVELS = [0.5, 1.0, 2.0, 4.0]  # Traffic demand scaling factors
 BASE_SUMO_CFG = "sumo/osm.sumocfg"
 TARGET_TLS = "GS_cluster_5910933593_9013582988"
 
@@ -208,7 +208,7 @@ def run_monte_carlo_experiments():
                             if not bus_corridor_edges:
                                 step += 1
                                 continue
-                            
+
                             cross_street_edges = tls_incoming_edges - bus_corridor_edges
                             for edge_id in cross_street_edges:
                                 for cvid in traci.edge.getLastStepVehicleIDs(edge_id):
