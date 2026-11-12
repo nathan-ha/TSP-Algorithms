@@ -2,3 +2,4 @@ sumo/trajectories.xml
 sumo/emissions.xml
 script/__pycache__
 *.pyc
+results/
