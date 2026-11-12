@@ -8,13 +8,14 @@ import xml.etree.ElementTree as ET
 import matplotlib.pyplot as plt
 import pandas as pd
 import numpy as np
+import shutil
 
 from logic_no_tsp import BaselineLogic
 from logic_communication_tsp import CommunicationTSP
 from logic_queue_tsp import QueueTSP
 from logic_cloud_tsp import CloudTSP
 
-NUM_MONTE_CARLO = 2
+NUM_MONTE_CARLO = 3
 CONGESTION_LEVELS = [0.5, 1.0, 2.0, 4.0]  # Traffic demand scaling factors
 BASE_SUMO_CFG = "sumo/osm.sumocfg"
 TARGET_TLS = "GS_cluster_5910933593_9013582988"
@@ -283,37 +284,52 @@ def generate_delay_summary_table(df_results):
 
 
 def plot_bus_speed_vs_distance(df_traj, output_dir="results"):
-    """Plots distance vs. speed trajectories for all buses with a different color per TSP algorithm."""
-    os.makedirs(output_dir, exist_ok=True)
+    """Plots distance vs. speed trajectories in separate figures per congestion level."""
+    traj_dir = os.path.join(output_dir, "trajectory")
+    os.makedirs(traj_dir, exist_ok=True)
+
     plt.style.use(
         "seaborn-v0_8-whitegrid" if "seaborn-v0_8-whitegrid" in plt.style.available else "default"
     )
-    fig, ax = plt.subplots(figsize=(20, 7))
 
-    for key, strat in STRATEGIES.items():
-        sub_df = df_traj[df_traj["logic"] == key]
-        unique_buses = sub_df["bus_id"].unique()
-        color = STRATEGY_COLORS.get(key, "#333333")
+    for scale in sorted(df_traj["scale"].unique()):
+        scale_df = df_traj[df_traj["scale"] == scale]
+        fig, ax = plt.subplots(figsize=(20, 7))
 
-        for idx, bus_id in enumerate(unique_buses):
-            bus_data = sub_df[sub_df["bus_id"] == bus_id].sort_values("distance")
-            label = strat["label"] if idx == 0 else ""
-            ax.plot(
-                bus_data["distance"],
-                bus_data["speed"],
-                color=color,
-                alpha=0.4,
-                linewidth=1.2,
-                label=label,
-            )
+        for key, strat in STRATEGIES.items():
+            sub_df = scale_df[scale_df["logic"] == key]
+            unique_buses = sub_df["bus_id"].unique()
+            color = STRATEGY_COLORS.get(key, "#333333")
 
-    ax.set_title("Bus Trajectory: Speed vs. Distance Traveled", fontsize=13, fontweight="bold")
-    ax.set_xlabel("Distance Traveled (m)", fontsize=11)
-    ax.set_ylabel("Speed (m/s)", fontsize=11)
-    ax.legend(loc="upper right", frameon=True, fontsize=10)
-    plt.tight_layout()
-    plt.savefig(os.path.join(output_dir, "bus_speed_vs_distance.png"), dpi=300)
-    plt.close(fig)
+            for idx, bus_id in enumerate(unique_buses):
+                bus_data = sub_df[sub_df["bus_id"] == bus_id].sort_values("distance")
+                label = strat["label"] if idx == 0 else ""
+                ax.plot(
+                    bus_data["distance"],
+                    bus_data["speed"],
+                    color=color,
+                    alpha=0.4,
+                    linewidth=1.2,
+                    label=label,
+                )
+
+        ax.set_title(
+            f"Bus Trajectory: Speed vs. Distance Traveled ({scale}x Load)",
+            fontsize=13,
+            fontweight="bold",
+        )
+        ax.set_xlabel("Distance Traveled (m)", fontsize=11)
+        ax.set_ylabel("Speed (m/s)", fontsize=11)
+
+        legend = ax.legend(loc="upper right", frameon=True, fontsize=10)
+        for leg_line in legend.get_lines():
+            leg_line.set_alpha(1.0)
+            leg_line.set_linewidth(2.0)
+
+        plt.tight_layout()
+        filename = f"bus_speed_vs_distance_scale_{scale}.png"
+        plt.savefig(os.path.join(traj_dir, filename), dpi=300)
+        plt.close(fig)
 
 
 def plot_bus_vs_cross_street_delay_scatter(df, output_dir="results"):
@@ -524,11 +540,14 @@ def plot_monte_carlo_results(df, output_dir="results"):
 if __name__ == "__main__":
     start_time = time.perf_counter()
     warnings.filterwarnings("ignore", category=UserWarning, module="traci")
+    
+    df_results, df_trajectories = run_monte_carlo_experiments()
 
     output_dir = "results"
+    if os.path.exists(output_dir):
+        shutil.rmtree(output_dir)
     os.makedirs(output_dir, exist_ok=True)
 
-    df_results, df_trajectories = run_monte_carlo_experiments()
     df_results.to_csv(os.path.join(output_dir, "tsp_monte_carlo_results.csv"), index=False)
     df_trajectories.to_csv(os.path.join(output_dir, "tsp_bus_trajectories.csv"), index=False)
 
