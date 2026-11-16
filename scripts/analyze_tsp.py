@@ -16,7 +16,7 @@ from logic_queue_tsp import QueueTSP
 from logic_cloud_tsp import CloudTSP
 
 NUM_MONTE_CARLO = 3
-CONGESTION_LEVELS = [0.5, 1.0, 2.0, 4.0]  # Traffic demand scaling factors
+CONGESTION_LEVELS = [ 4.0]  # Traffic demand scaling factors
 BASE_SUMO_CFG = "sumo/osm.sumocfg"
 TARGET_TLS = "GS_cluster_5910933593_9013582988"
 

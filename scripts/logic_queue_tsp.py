@@ -49,33 +49,7 @@ class QueueTSP:
                 speed = traci_inst.vehicle.getSpeed(veh_id)
                 if veh_pos > bus_pos and speed < 0.1:
                     queue_count += 1
-
-        # count queued vehicles on downstream edges up to the stop line
-        links = traci_inst.trafficlight.getControlledLinks(tlsID)
-        target_in_lane = (
-            links[tls_link_index][0][0]  # incoming lane ID ("edgeA_0")
-            if tls_link_index < len(links) and links[tls_link_index]
-            else None
-        )
-        if target_in_lane and target_in_lane != lane_id:
-            target_in_edge = traci_inst.lane.getEdgeID(target_in_lane)
-            route = traci_inst.vehicle.getRoute(bus_id)
-            route_idx = traci_inst.vehicle.getRouteIndex(bus_id)
-            lane_idx = traci_inst.vehicle.getLaneIndex(bus_id)
-
-            for next_edge in route[route_idx + 1 :]:
-                check_lane = (
-                    target_in_lane if next_edge == target_in_edge else f"{next_edge}_{lane_idx}"
-                )
-                try:
-                    for veh_id in traci_inst.lane.getLastStepVehicleIDs(check_lane):
-                        if traci_inst.vehicle.getSpeed(veh_id) < 0.1:
-                            queue_count += 1
-                except traci.TraCIException:
-                    pass
-
-                if next_edge == target_in_edge:
-                    break
+            
 
         queue_clearance = (queue_count * self.time_to_clear) + self.min_green_time
         effective_speed = max(traci_inst.vehicle.getSpeed(bus_id), 5.0)
