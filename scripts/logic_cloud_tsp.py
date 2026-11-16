@@ -55,7 +55,7 @@ class CloudTSP:
     ):
         if current_phase == desired_phase:
             self.yellow_locks[tlsID] = (
-                False  # [ADDED] Ensure yellow lock clears once green is reached
+                False
             )
             traci_inst.trafficlight.setPhaseDuration(tlsID, clearance_duration)
             return
