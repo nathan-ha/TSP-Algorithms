@@ -15,8 +15,8 @@ from logic_communication_tsp import CommunicationTSP
 from logic_queue_tsp import QueueTSP
 from logic_cloud_tsp import CloudTSP
 
-NUM_MONTE_CARLO = 3
-CONGESTION_LEVELS = [ 4.0]  # Traffic demand scaling factors
+NUM_MONTE_CARLO = 10
+CONGESTION_LEVELS = [0.5, 1.0, 2.0, 4.0]  # Traffic demand scaling factors
 BASE_SUMO_CFG = "sumo/osm.sumocfg"
 TARGET_TLS = "GS_cluster_5910933593_9013582988"
 
@@ -49,6 +49,65 @@ STRATEGY_COLORS = {
     "Cloud_TSP": "#9b59b6",  # Purple
 }
 
+import gzip
+
+
+def create_bus_invariant_sumocfg(base_cfg, scale):
+    """Creates a temporary .sumocfg where bus vTypes have scale=1/scale so bus count stays 1.0x."""
+    if scale == 1.0:
+        return base_cfg, []
+
+    cfg_dir = os.path.dirname(os.path.abspath(base_cfg))
+    cfg_tree = ET.parse(base_cfg)
+    cfg_root = cfg_tree.getroot()
+    input_elem = cfg_root.find("input")
+
+    temp_files = []
+    bus_scale_str = repr(1.0 / scale)
+
+    for tag_name in ("route-files", "additional-files"):
+        tag = input_elem.find(tag_name) if input_elem is not None else None
+        if tag is None or not tag.get("value"):
+            continue
+
+        updated_entries = []
+        for entry in [f.strip() for f in tag.get("value").split(",")]:
+            full_path = os.path.join(cfg_dir, entry)
+            if not os.path.exists(full_path):
+                updated_entries.append(entry)
+                continue
+
+            # Support both .xml and .xml.gz files
+            open_fn = gzip.open if entry.endswith(".gz") else open
+            with open_fn(full_path, "rb") as f:
+                xml_tree = ET.parse(f)
+            xml_root = xml_tree.getroot()
+
+            modified = False
+            for vtype in xml_root.findall(".//vType"):
+                vid = vtype.get("id", "").lower()
+                vclass = vtype.get("vClass", "").lower()
+                if "bus" in vid or vclass == "bus":
+                    vtype.set("scale", bus_scale_str)
+                    modified = True
+
+            if modified:
+                clean_stem = entry.replace(".gz", "").replace(".xml", "")
+                tmp_xml_name = f"_tmp_{clean_stem}_s{scale}.xml"
+                tmp_xml_path = os.path.join(cfg_dir, tmp_xml_name)
+                xml_tree.write(tmp_xml_path, encoding="utf-8", xml_declaration=True)
+                temp_files.append(tmp_xml_path)
+                updated_entries.append(tmp_xml_name)
+            else:
+                updated_entries.append(entry)
+
+        tag.set("value", ",".join(updated_entries))
+
+    tmp_cfg_path = os.path.join(cfg_dir, f"_tmp_osm_s{scale}.sumocfg")
+    cfg_tree.write(tmp_cfg_path, encoding="utf-8", xml_declaration=True)
+    temp_files.append(tmp_cfg_path)
+
+    return tmp_cfg_path, temp_files
 
 def get_tls_incoming_edges(traci_inst, tls_id):
     """Find all incoming edge IDs controlled by the target traffic light."""
@@ -116,6 +175,7 @@ def run_monte_carlo_experiments():
     runs = 1
 
     for scale in CONGESTION_LEVELS:
+        cfg_to_use, temp_cfg_files = create_bus_invariant_sumocfg(BASE_SUMO_CFG, scale)
         for seed_idx in range(NUM_MONTE_CARLO):
             random_seed = random.randint(0, 1000)
 
@@ -134,7 +194,7 @@ def run_monte_carlo_experiments():
                 sumo_cmd = [
                     "sumo",
                     "-c",
-                    BASE_SUMO_CFG,
+                    cfg_to_use,
                     "--tripinfo-output",
                     trip_out,
                     "--seed",
@@ -230,27 +290,30 @@ def run_monte_carlo_experiments():
                 finally:
                     traci.close()
 
-                data = parse_tripinfo_data(trip_out)
-                delay_values = list(cross_street_veh_delays.values())
-                data.update(
-                    {
-                        "total_cross_street_delay": (
-                            float(np.sum(delay_values)) if delay_values else 0.0
-                        ),
-                        "avg_cross_street_delay": (
-                            float(np.mean(delay_values)) if delay_values else 0.0
-                        ),
-                        "logic": key,
-                        "label": strat["label"],
-                        "scale": scale,
-                        "seed_idx": seed_idx,
-                    }
-                )
+                    data = parse_tripinfo_data(trip_out)
+                    delay_values = list(cross_street_veh_delays.values())
+                    data.update(
+                        {
+                            "total_cross_street_delay": (
+                                float(np.sum(delay_values)) if delay_values else 0.0
+                            ),
+                            "avg_cross_street_delay": (
+                                float(np.mean(delay_values)) if delay_values else 0.0
+                            ),
+                            "logic": key,
+                            "label": strat["label"],
+                            "scale": scale,
+                            "seed_idx": seed_idx,
+                        }
+                    )
+                    if os.path.exists(trip_out):
+                        os.remove(trip_out)
                 results.append(data)
-
-                if os.path.exists(trip_out):
-                    os.remove(trip_out)
                 runs += 1
+
+        for tmp_file in temp_cfg_files:
+            if os.path.exists(tmp_file):
+                os.remove(tmp_file)
 
     return pd.DataFrame(results), pd.DataFrame(trajectories)
 
@@ -540,7 +603,7 @@ def plot_monte_carlo_results(df, output_dir="results"):
 if __name__ == "__main__":
     start_time = time.perf_counter()
     warnings.filterwarnings("ignore", category=UserWarning, module="traci")
-    
+
     df_results, df_trajectories = run_monte_carlo_experiments()
 
     output_dir = "results"
@@ -549,7 +612,7 @@ if __name__ == "__main__":
     os.makedirs(output_dir, exist_ok=True)
 
     df_results.to_csv(os.path.join(output_dir, "tsp_monte_carlo_results.csv"), index=False)
-    df_trajectories.to_csv(os.path.join(output_dir, "tsp_bus_trajectories.csv"), index=False)
+    # df_trajectories.to_csv(os.path.join(output_dir, "tsp_bus_trajectories.csv"), index=False)
 
     delay_table = generate_delay_summary_table(df_results)
     delay_table.to_csv(os.path.join(output_dir, "delay_summary_table.csv"), index=False)
