@@ -6,40 +6,51 @@ class CloudTSP:
         self,
         target_tls="GS_cluster_5910933593_9013582988",
         detection_distance=300.0,
+        min_cross_green=8.0,          # Minimum green time (s) before truncating an opposing phase
+        max_extension_per_cycle=15.0, # Hard cap on extra green time (s) per phase
+        lead_time=8.0,            # Only truncate opposing phase when bus is <= 8s away
         time_buffer=2.0,
     ):
         self.target_tls = target_tls
         self.detection_distance = detection_distance
+        self.min_cross_green = min_cross_green
+        self.max_extension_per_cycle = max_extension_per_cycle
+        self.lead_time = lead_time
         self.time_buffer = time_buffer
 
+        self.last_observed_phase = {}
+        self.phase_start_time = {}
+        self.extension_used = {}
+        self.yellow_locks = {}
+        self.truncated_phases = {}
         self.adjusted_tls = {}
-        self.yellow_locks = {}  # Tracks forced yellow phases
-        self.previous_phases = {}
+
+    def _update_phase_timers(self, traci_inst, tlsID, current_time):
+        """Tracks elapsed phase duration and resets the extension budget on phase changes."""
+        current_phase = traci_inst.trafficlight.getPhase(tlsID)
+        if self.last_observed_phase.get(tlsID) != current_phase:
+            self.last_observed_phase[tlsID] = current_phase
+            self.phase_start_time[tlsID] = current_time
+            self.extension_used[tlsID] = 0.0
 
     def find_green_phase_for_lane(self, traci_inst, tlsID, laneIndex):
-        """Dynamically finds the correct green phase for a specific bus's lane."""
-        logic = traci_inst.trafficlight.getCompleteRedYellowGreenDefinition(tlsID)[0]
-
-        for phase_idx, phase in enumerate(logic.phases):
+        """Finds the protected ('G') or permissive ('g') green phase for the bus's link."""
+        phases = traci_inst.trafficlight.getAllProgramLogics(tlsID)[0].phases
+        for idx, phase in enumerate(phases):
             if phase.state[laneIndex] == "G":
-                return phase_idx
-
-        for phase_idx, phase in enumerate(logic.phases):
+                return idx
+        for idx, phase in enumerate(phases):
             if phase.state[laneIndex] == "g":
-                return phase_idx
-
+                return idx
         return None
 
     def _next_yellow(self, phases, current_phase):
         """Finds the intermediate yellow clearance phase following current_phase."""
-        num_phases = len(phases)
-        next_idx = (current_phase + 1) % num_phases
-        if "y" in phases[next_idx].state.lower():
-            return next_idx
-        return None
+        next_idx = (current_phase + 1) % len(phases)
+        return next_idx if "y" in phases[next_idx].state.lower() else None
 
     def is_approaching_stop_before_tls(self, traci_inst, veh, tls_distance):
-        """Returns True if the bus has an upcoming stop between its current position and the TLS."""
+        """Returns True if the bus has an upcoming bus stop between itself and the TLS."""
         next_stops = traci_inst.vehicle.getStops(veh, 1)
         if not next_stops:
             return False
@@ -47,131 +58,141 @@ class CloudTSP:
         next_stop = next_stops[0]
         stop_edge = traci_inst.lane.getEdgeID(next_stop.lane)
         stop_distance = traci_inst.vehicle.getDrivingDistance(veh, stop_edge, next_stop.endPos)
-
         return 0.0 <= stop_distance < tls_distance
 
-    def apply_tsp_phase_change(
-        self, traci_inst, tlsID, current_phase, desired_phase, clearance_duration
+    def _estimate_eta(self, traci_inst, veh, distance):
+        """Estimates bus arrival time factoring in lane speed and downstream queue clearance."""
+        lane_id = traci_inst.vehicle.getLaneID(veh)
+        speed = traci_inst.vehicle.getSpeed(veh)
+        allowed_speed = max(traci_inst.lane.getMaxSpeed(lane_id), 8.0)
+        blend_speed = max(0.5 * speed + 0.5 * allowed_speed, 4.0)
+
+        # assuming ~ 2 seconds per vehicle to clear intersection 
+        halting_ahead = traci_inst.lane.getLastStepHaltingNumber(lane_id)
+        return (distance / blend_speed) + (halting_ahead * 2.0)
+
+    def _transition_to_phase(
+        self, traci_inst, tlsID, current_phase, target_phase, record_truncation=True
     ):
-        if current_phase == desired_phase:
-            self.yellow_locks[tlsID] = (
-                False
-            )
-            traci_inst.trafficlight.setPhaseDuration(tlsID, clearance_duration)
-            return
+        """Safely transitions to target_phase without skipping yellow clearance intervals."""
+        if current_phase == target_phase:
+            self.yellow_locks[tlsID] = False
+            return True
 
         phases = traci_inst.trafficlight.getAllProgramLogics(tlsID)[0].phases
         state = phases[current_phase].state
         is_yellow = "y" in state.lower()
         waiting_on_yellow = self.yellow_locks.get(tlsID, False)
 
-        # Yellow was not forced
         if not waiting_on_yellow:
-            # Prevent current yellow from being skipped
             if is_yellow:
                 self.yellow_locks[tlsID] = True
-            # Cross street is green, force it to be yellow
             elif "G" in state or "g" in state:
                 yellow = self._next_yellow(phases, current_phase)
                 if yellow is not None:
-                    if tlsID not in self.previous_phases:
-                        self.previous_phases[tlsID] = current_phase
+                    if record_truncation and tlsID not in self.truncated_phases:
+                        self.truncated_phases[tlsID] = current_phase
                     traci_inst.trafficlight.setPhase(tlsID, yellow)
                     self.yellow_locks[tlsID] = True
-            # Red light, no need to force a yellow
             else:
-                traci_inst.trafficlight.setPhase(tlsID, desired_phase)
-                traci_inst.trafficlight.setPhaseDuration(tlsID, clearance_duration)
-        # We already forced a yellow
+                traci_inst.trafficlight.setPhase(tlsID, target_phase)
+                return True
         else:
             remaining = (
                 traci_inst.trafficlight.getNextSwitch(tlsID) - traci_inst.simulation.getTime()
             )
-            # If Yellow finished or is about to finish, force a green light
             if not is_yellow or remaining <= traci_inst.simulation.getDeltaT():
-                traci_inst.trafficlight.setPhase(tlsID, desired_phase)
-                traci_inst.trafficlight.setPhaseDuration(tlsID, clearance_duration)
+                traci_inst.trafficlight.setPhase(tlsID, target_phase)
                 self.yellow_locks[tlsID] = False
+                return True
+
+        return False
 
     def apply_tsp_logic(self, traci_inst, step):
-        """
-        Processes approaching buses via ETA estimation to trigger
-        Early Green or Green Extension.
-        """
-        buses = [
-            veh
-            for veh in traci_inst.vehicle.getIDList()
-            if traci_inst.vehicle.getTypeID(veh) == "bus"
-            or traci_inst.vehicle.getVehicleClass(veh) == "bus"
-        ]
-
-        active_tls = set()
+        tlsID = self.target_tls
         current_time = traci_inst.simulation.getTime()
+        dt = traci_inst.simulation.getDeltaT()
 
-        # Gather the highest-priority bus request per intersection
-        tsp_requests = {}  # tlsID -> (distance, tls_link_index, required_duration)
+        self._update_phase_timers(traci_inst, tlsID, current_time)
 
-        for veh in buses:
+        # Find the closest approaching bus (by ETA) to target_tls
+        best_request = None  # (eta, tls_link_index)
+        for veh in traci_inst.vehicle.getIDList():
+            vtype = traci_inst.vehicle.getTypeID(veh).lower()
+            vclass = traci_inst.vehicle.getVehicleClass(veh).lower()
+            if "bus" not in vtype and vclass != "bus":
+                continue
+
             next_tls = traci_inst.vehicle.getNextTLS(veh)
             if not next_tls:
                 continue
 
-            tlsID, tls_link_index, distance, state = next_tls[0]
-
-            if tlsID != self.target_tls:
+            next_tls_id, tls_link_index, distance, state = next_tls[0]
+            if next_tls_id != tlsID:
                 continue
 
-            # Do not trigger TSP if the bus is stopped OR approaching a bus stop before the TLS
             if (
                 distance <= self.detection_distance
                 and not traci_inst.vehicle.isStopped(veh)
                 and not self.is_approaching_stop_before_tls(traci_inst, veh, distance)
             ):
-                effective_speed = max(traci_inst.vehicle.getSpeed(veh), 5.0)
-                eta = distance / effective_speed
-                required_duration = min(
-                    eta + self.time_buffer, getattr(self, "max_tsp_duration", 20.0)
-                )
+                eta = self._estimate_eta(traci_inst, veh, distance)
+                if best_request is None or eta < best_request[0]:
+                    best_request = (eta, tls_link_index)
 
-                if tlsID not in tsp_requests or distance < tsp_requests[tlsID][0]:
-                    tsp_requests[tlsID] = (distance, tls_link_index, required_duration)
+        current_phase = traci_inst.trafficlight.getPhase(tlsID)
+        phases = traci_inst.trafficlight.getAllProgramLogics(tlsID)[0].phases
+        current_state = phases[current_phase].state
+        elapsed_in_phase = current_time - self.phase_start_time.get(tlsID, current_time)
+        remaining_in_phase = max(0.0, traci_inst.trafficlight.getNextSwitch(tlsID) - current_time)
 
-        for tlsID, (distance, tls_link_index, required_duration) in tsp_requests.items():
+        if best_request is not None:
+            eta, tls_link_index = best_request
             desired_phase = self.find_green_phase_for_lane(traci_inst, tlsID, tls_link_index)
-            if desired_phase is None:
-                continue
-            active_tls.add(tlsID)
-            current_phase = traci_inst.trafficlight.getPhase(tlsID)
-            logic = traci_inst.trafficlight.getCompleteRedYellowGreenDefinition(tlsID)[0]
-            current_phase_state = logic.phases[current_phase].state
 
-            # Handle ongoing yellow/all-red transitions
-            if self.yellow_locks.get(tlsID) or "y" in current_phase_state.lower():
-                self.apply_tsp_phase_change(
-                    traci_inst, tlsID, current_phase, desired_phase, required_duration
+            if desired_phase is not None:
+                ext_budget_left = max(
+                    0.0, self.max_extension_per_cycle - self.extension_used.get(tlsID, 0.0)
                 )
-                self.adjusted_tls[tlsID] = "TRANSITIONING"
 
-            # Green Extension
-            elif current_phase == desired_phase:
-                next_switch = traci_inst.trafficlight.getNextSwitch(tlsID)
-                remaining_green = next_switch - current_time
+                # Finish active yellow transition
+                if self.yellow_locks.get(tlsID) or "y" in current_state.lower():
+                    self._transition_to_phase(traci_inst, tlsID, current_phase, desired_phase)
+                    self.adjusted_tls[tlsID] = "TRANSITIONING"
 
-                if remaining_green < required_duration:
-                    traci_inst.trafficlight.setPhaseDuration(tlsID, required_duration)
-                    self.adjusted_tls[tlsID] = "ACTIVE"
+                # Green Extension (only if bus can reach the light within budget)
+                elif current_phase == desired_phase:
+                    needed_time = eta + self.time_buffer
+                    if (
+                        remaining_in_phase < needed_time
+                        and needed_time <= remaining_in_phase + ext_budget_left
+                    ):
+                        step_ext = min(dt, ext_budget_left)
+                        traci_inst.trafficlight.setPhaseDuration(tlsID, remaining_in_phase + step_ext)
+                        self.extension_used[tlsID] = self.extension_used.get(tlsID, 0.0) + step_ext
+                        self.adjusted_tls[tlsID] = "EXTENDING"
 
-            # Early Green
-            else:
-                self.apply_tsp_phase_change(
-                    traci_inst, tlsID, current_phase, desired_phase, required_duration
-                )
-                self.adjusted_tls[tlsID] = "TRUNCATED"
+                # Early Green
+                else:
+                    if (
+                        elapsed_in_phase >= self.min_cross_green
+                        and eta <= self.lead_time
+                        and eta < remaining_in_phase
+                    ):
+                        self._transition_to_phase(traci_inst, tlsID, current_phase, desired_phase)
+                        self.adjusted_tls[tlsID] = "TRUNCATED"
 
-        # Release signal controls only when bus clears AND yellow clearance lock is released
-        for tlsID in list(self.adjusted_tls.keys()):
-            if tlsID not in active_tls and not self.yellow_locks.get(tlsID, False):
-                del self.adjusted_tls[tlsID]
+        # Bus has cleared: restore the truncated phase
+        else:
+            if tlsID in self.truncated_phases and not self.yellow_locks.get(tlsID, False):
+                recovery_phase = self.truncated_phases[tlsID]
+                if self._transition_to_phase(
+                    traci_inst, tlsID, current_phase, recovery_phase, record_truncation=False
+                ):
+                    del self.truncated_phases[tlsID]
+                    self.adjusted_tls.pop(tlsID, None)
+            elif not self.yellow_locks.get(tlsID, False):
+                self.adjusted_tls.pop(tlsID, None)
 
 
 if __name__ == "__main__":

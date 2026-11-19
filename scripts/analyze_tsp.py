@@ -9,16 +9,18 @@ import matplotlib.pyplot as plt
 import pandas as pd
 import numpy as np
 import shutil
+import gzip
 
 from logic_no_tsp import BaselineLogic
 from logic_communication_tsp import CommunicationTSP
 from logic_queue_tsp import QueueTSP
 from logic_cloud_tsp import CloudTSP
 
-NUM_MONTE_CARLO = 10
+NUM_MONTE_CARLO = 5
 CONGESTION_LEVELS = [0.5, 1.0, 2.0, 4.0]  # Traffic demand scaling factors
 BASE_SUMO_CFG = "sumo/osm.sumocfg"
 TARGET_TLS = "GS_cluster_5910933593_9013582988"
+TARGET_TLS_NAME = "University & Iowa"
 
 # Distance that we consider a bus as "approaching" a light
 BUS_APPROACH_DISTANCE = 300.0
@@ -49,11 +51,12 @@ STRATEGY_COLORS = {
     "Cloud_TSP": "#9b59b6",  # Purple
 }
 
-import gzip
 
 
 def create_bus_invariant_sumocfg(base_cfg, scale):
-    """Creates a temporary .sumocfg where bus vTypes have scale=1/scale so bus count stays 1.0x."""
+    """Creates a temporary .sumocfg where bus vTypes have scale=1/scale so bus count stays 1.0x.
+        We need this because the scale parameter affects bus traffic as well.
+    """
     if scale == 1.0:
         return base_cfg, []
 
@@ -159,12 +162,12 @@ def parse_tripinfo_data(tripinfo_file):
 
     return {
         "avg_bus_delay": avg_bus_delay,
-        "avg_bus_fuel": avg_bus_fuel / 1e6,  # mg -> kg
-        "avg_bus_co2": avg_bus_co2 / 1e6,  # mg -> kg
-        "total_fuel": overall_fuel / 1e6,  # mg -> kg
-        "total_co2": overall_co2 / 1e6,  # mg -> kg
-        "avg_bus_NOx": avg_bus_NOx / 1e6,  # mg -> kg
-        "avg_bus_PMx": avg_bus_PMx / 1e6,  # mg -> kg
+        "avg_bus_fuel": avg_bus_fuel / 1e6,
+        "avg_bus_co2": avg_bus_co2 / 1e6,
+        "total_fuel": overall_fuel / 1e6,
+        "total_co2": overall_co2 / 1e6,
+        "avg_bus_NOx": avg_bus_NOx / 1e6,
+        "avg_bus_PMx": avg_bus_PMx / 1e6,
     }
 
 
@@ -236,17 +239,21 @@ def run_monte_carlo_experiments():
                             if "bus" in vtype.lower() or "bus" in vid.lower():
                                 speed = traci.vehicle.getSpeed(vid)
                                 acceleration = traci.vehicle.getAcceleration(vid)
+                                dist_to_target_tls = None
                                 # Check if a bus is approaching intersection
                                 for tls_id, _, dist, state in traci.vehicle.getNextTLS(vid):
-                                    if tls_id == TARGET_TLS and dist <= BUS_APPROACH_DISTANCE:
-                                        route = traci.vehicle.getRoute(vid)
-                                        route_idx = traci.vehicle.getRouteIndex(vid)
-                                        # Mark the edges that have buses on them
-                                        for edge in route[route_idx:]:
-                                            if edge in tls_incoming_edges:
-                                                approaching_buses.append((dist, state, edge))
-                                                break
+                                    if tls_id == TARGET_TLS:
+                                        dist_to_target_tls = dist
+                                        if dist <= BUS_APPROACH_DISTANCE:
+                                            route = traci.vehicle.getRoute(vid)
+                                            route_idx = traci.vehicle.getRouteIndex(vid)
+                                            # Mark the edges that have buses on them
+                                            for edge in route[route_idx:]:
+                                                if edge in tls_incoming_edges:
+                                                    approaching_buses.append((dist, state, edge))
+                                                    break
                                         break
+                                    # --- END CHANGED ---
 
                                 trajectories.append(
                                     {
@@ -257,6 +264,7 @@ def run_monte_carlo_experiments():
                                         "step": step,
                                         "distance": traci.vehicle.getDistance(vid),
                                         "speed": speed,
+                                        "dist_to_tls": dist_to_target_tls,
                                     }
                                 )
 
@@ -346,7 +354,7 @@ def generate_delay_summary_table(df_results):
     return summary
 
 
-def plot_bus_speed_vs_distance(df_traj, output_dir="results"):
+def plot_trajectory(df_traj, output_dir="results"):
     """Plots distance vs. speed trajectories in separate figures per congestion level."""
     traj_dir = os.path.join(output_dir, "trajectory")
     os.makedirs(traj_dir, exist_ok=True)
@@ -375,6 +383,64 @@ def plot_bus_speed_vs_distance(df_traj, output_dir="results"):
                     linewidth=1.2,
                     label=label,
                 )
+
+        # Find where the target intersection occurs and label it with its name
+        if "dist_to_tls" in scale_df.columns:
+            approaching_df = scale_df.dropna(subset=["dist_to_tls"])
+            if not approaching_df.empty:
+                # get row idx label for smallest dist to tls for each bus
+                closest_idx = approaching_df.groupby("bus_id")["dist_to_tls"].idxmin()
+                # get row idx data  for smallest dist to tls
+                closest_rows = approaching_df.loc[closest_idx]
+                # get distances that are considered at the TLS
+                raw_int_dists = sorted(
+                    (closest_rows["distance"] + closest_rows["dist_to_tls"]).tolist()
+                )
+
+                # To prevent drawing many lines for the same intersection, cluster the similar distances to intersection together
+                clusters = []
+                for d in raw_int_dists:
+                    if not clusters or d - clusters[-1][-1] > 25.0:
+                        clusters.append([d])
+                    else:
+                        clusters[-1].append(d)
+
+                xlim = ax.get_xlim()
+                ylim = ax.get_ylim()
+
+                for cluster in clusters:
+                    int_dist = float(np.mean(cluster))
+                    ax.axvline(
+                        x=int_dist,
+                        color="#2c3e50",
+                        linestyle="--",
+                        linewidth=1,
+                        alpha=0.5,
+                        zorder=5,
+                    )
+
+                    near_right_edge = int_dist > xlim[0] + 0.85 * (xlim[1] - xlim[0])
+                    x_offset = -8 if near_right_edge else 8
+                    h_align = "right" if near_right_edge else "left"
+
+                    ax.annotate(
+                        TARGET_TLS_NAME,
+                        xy=(int_dist, ylim[1] * 0.96),
+                        xytext=(x_offset, -4),
+                        textcoords="offset points",
+                        ha=h_align,
+                        va="top",
+                        fontsize=9.5,
+                        fontweight="bold",
+                        color="#2c3e50",
+                        bbox=dict(
+                            boxstyle="round,pad=0.3",
+                            facecolor="white",
+                            edgecolor="#2c3e50",
+                            alpha=0.9,
+                        ),
+                        zorder=6,
+                    )
 
         ax.set_title(
             f"Bus Trajectory: Speed vs. Distance Traveled ({scale}x Load)",
@@ -451,7 +517,7 @@ def plot_monte_carlo_results(df, output_dir="results"):
     scales = CONGESTION_LEVELS
     markers = ["o", "s", "^", "D"]
 
-    # 1. HBEFA Fuel Consumption (Bus only)
+    # HBEFA Fuel Consumption (Bus only)
     fig, ax1 = plt.subplots(figsize=(8, 6))
     for idx, (key, strat) in enumerate(STRATEGIES.items()):
         sub_df = (
@@ -474,7 +540,7 @@ def plot_monte_carlo_results(df, output_dir="results"):
     plt.savefig(os.path.join(output_dir, "tsp_bus_fuel_consumption.png"), dpi=300)
     plt.close(fig)
 
-    # 2. Bus Time Loss
+    # Bus Time Loss
     fig, ax2 = plt.subplots(figsize=(8, 6))
     x = np.arange(len(scales))
     width = 0.20
@@ -504,7 +570,7 @@ def plot_monte_carlo_results(df, output_dir="results"):
     plt.savefig(os.path.join(output_dir, "tsp_bus_time_loss.png"), dpi=300)
     plt.close(fig)
 
-    # 3. HBEFA Fuel Consumption (Total System)
+    # HBEFA Fuel Consumption (Total System)
     fig, ax3 = plt.subplots(figsize=(8, 6))
     for idx, (key, strat) in enumerate(STRATEGIES.items()):
         sub_df = (
@@ -527,7 +593,7 @@ def plot_monte_carlo_results(df, output_dir="results"):
     plt.savefig(os.path.join(output_dir, "tsp_network_fuel_consumption.png"), dpi=300)
     plt.close(fig)
 
-    # 4. HBEFA CO2 Emissions (Total System)
+    # HBEFA CO2 Emissions (Total System)
     fig, ax4 = plt.subplots(figsize=(8, 6))
     for idx, (key, strat) in enumerate(STRATEGIES.items()):
         sub_df = (
@@ -551,7 +617,7 @@ def plot_monte_carlo_results(df, output_dir="results"):
     plt.savefig(os.path.join(output_dir, "tsp_network_co2_emissions.png"), dpi=300)
     plt.close(fig)
 
-    # 5. Bus NOx Emissions
+    # Bus NOx Emissions
     fig, ax5 = plt.subplots(figsize=(8, 6))
     for idx, (key, strat) in enumerate(STRATEGIES.items()):
         sub_df = (
@@ -575,7 +641,7 @@ def plot_monte_carlo_results(df, output_dir="results"):
     plt.savefig(os.path.join(output_dir, "bus_nox_emissions.png"), dpi=300)
     plt.close(fig)
 
-    # 6. Bus PMx Emissions
+    # Bus PMx Emissions
     fig, ax6 = plt.subplots(figsize=(8, 6))
     for idx, (key, strat) in enumerate(STRATEGIES.items()):
         sub_df = (
@@ -618,7 +684,7 @@ if __name__ == "__main__":
     delay_table.to_csv(os.path.join(output_dir, "delay_summary_table.csv"), index=False)
 
     plot_monte_carlo_results(df_results, output_dir=output_dir)
-    plot_bus_speed_vs_distance(df_trajectories, output_dir=output_dir)
+    plot_trajectory(df_trajectories, output_dir=output_dir)
     plot_bus_vs_cross_street_delay_scatter(df_results, output_dir=output_dir)
 
     elapsed_seconds = round(time.perf_counter() - start_time)
