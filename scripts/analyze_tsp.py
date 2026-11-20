@@ -16,7 +16,7 @@ from logic_communication_tsp import CommunicationTSP
 from logic_queue_tsp import QueueTSP
 from logic_cloud_tsp import CloudTSP
 
-NUM_MONTE_CARLO = 5
+NUM_MONTE_CARLO = 10
 CONGESTION_LEVELS = [0.5, 1.0, 2.0, 4.0]  # Traffic demand scaling factors
 BASE_SUMO_CFG = "sumo/osm.sumocfg"
 TARGET_TLS = "GS_cluster_5910933593_9013582988"
@@ -111,6 +111,7 @@ def create_bus_invariant_sumocfg(base_cfg, scale):
     temp_files.append(tmp_cfg_path)
 
     return tmp_cfg_path, temp_files
+    
 
 def get_tls_incoming_edges(traci_inst, tls_id):
     """Find all incoming edge IDs controlled by the target traffic light."""
@@ -159,9 +160,11 @@ def parse_tripinfo_data(tripinfo_file):
     avg_bus_co2 = np.mean(bus_co2s) if bus_co2s else 0.0
     avg_bus_NOx = np.mean(bus_nox) if bus_nox else 0.0
     avg_bus_PMx = np.mean(bus_pmx) if bus_pmx else 0.0
+    total_bus_delay = float(np.sum(bus_delays)) if bus_delays else 0.0
 
     return {
         "avg_bus_delay": avg_bus_delay,
+        "total_bus_delay": total_bus_delay,
         "avg_bus_fuel": avg_bus_fuel / 1e6,
         "avg_bus_co2": avg_bus_co2 / 1e6,
         "total_fuel": overall_fuel / 1e6,
@@ -253,7 +256,6 @@ def run_monte_carlo_experiments():
                                                     approaching_buses.append((dist, state, edge))
                                                     break
                                         break
-                                    # --- END CHANGED ---
 
                                 trajectories.append(
                                     {
@@ -352,6 +354,7 @@ def generate_delay_summary_table(df_results):
     )
 
     return summary
+    
 
 
 def plot_trajectory(df_traj, output_dir="results"):
@@ -469,6 +472,16 @@ def plot_bus_vs_cross_street_delay_scatter(df, output_dir="results"):
     )
     fig, ax = plt.subplots(figsize=(9, 6))
 
+    plotted_df = df[df["logic"].isin(STRATEGIES.keys())]
+    x_vals = plotted_df["avg_bus_delay"]
+    y_vals = plotted_df["total_cross_street_delay"]
+
+    min_val = min(x_vals.min(), y_vals.min())
+    max_val = max(x_vals.max(), y_vals.max())
+    pad = 0.05 * (max_val - min_val) if max_val > min_val else 0.05 * max(abs(min_val), 1.0)
+    lower = min_val - pad if min_val < 0 else max(0.0, min_val - pad)
+    upper = max_val + pad
+
     available_markers = ["o", "s", "^", "D", "v", "<", ">", "p", "*", "X", "P", "h"]
     unique_scales = sorted(df["scale"].unique())
     marker_map = {
@@ -496,6 +509,9 @@ def plot_bus_vs_cross_street_delay_scatter(df, output_dir="results"):
                 label=f"{strat['label']} ({scale}x Load)",
             )
 
+    ax.set_xlim(lower, upper)
+    ax.set_ylim(lower, upper)
+
     ax.set_title(
         "Bus Delay vs. Total Cross Street Delay Trade-off",
         fontsize=12,
@@ -506,6 +522,68 @@ def plot_bus_vs_cross_street_delay_scatter(df, output_dir="results"):
     ax.legend(bbox_to_anchor=(1.04, 1), loc="upper left", frameon=True, fontsize=9)
     plt.tight_layout()
     plt.savefig(os.path.join(output_dir, "bus_vs_cross_street_delay_scatter.png"), dpi=300)
+    plt.close(fig)
+
+
+
+def plot_bus_vs_cross_street_passenger_delay_scatter(df, avg_bus_passengers=30, avg_car_passengers=1.5, output_dir="results"):
+    """Plots Average Bus Delay vs. Total Cross Street Delay for each TSP algorithm & Congestion Level."""
+    os.makedirs(output_dir, exist_ok=True)
+    plt.style.use(
+        "seaborn-v0_8-whitegrid" if "seaborn-v0_8-whitegrid" in plt.style.available else "default"
+    )
+    fig, ax = plt.subplots(figsize=(9, 6))
+
+    plotted_df = df[df["logic"].isin(STRATEGIES.keys())]
+    x_vals = plotted_df["avg_bus_delay"] * avg_bus_passengers
+    y_vals = plotted_df["total_cross_street_delay"] * avg_car_passengers
+
+    min_val = min(x_vals.min(), y_vals.min())
+    max_val = max(x_vals.max(), y_vals.max())
+    pad = 0.05 * (max_val - min_val) if max_val > min_val else 0.05 * max(abs(min_val), 1.0)
+    lower = min_val - pad if min_val < 0 else max(0.0, min_val - pad)
+    upper = max_val + pad
+
+    available_markers = ["o", "s", "^", "D", "v", "<", ">", "p", "*", "X", "P", "h"]
+    unique_scales = sorted(df["scale"].unique())
+    marker_map = {
+        scale: available_markers[i % len(available_markers)]
+        for i, scale in enumerate(unique_scales)
+    }
+
+    for key, strat in STRATEGIES.items():
+        color = STRATEGY_COLORS.get(key, "#333333")
+        sub_df = df[df["logic"] == key]
+
+        for scale in sorted(sub_df["scale"].unique()):
+            scale_df = sub_df[sub_df["scale"] == scale]
+            marker = marker_map[scale]
+
+            ax.scatter(
+                scale_df["avg_bus_delay"] * avg_bus_passengers,
+                scale_df["total_cross_street_delay"] * avg_car_passengers,
+                color=color,
+                marker=marker,
+                s=140,
+                alpha=0.85,
+                edgecolors="black",
+                linewidths=1.2,
+                label=f"{strat['label']} ({scale}x Load)",
+            )
+
+    ax.set_xlim(lower, upper)
+    ax.set_ylim(lower, upper)
+
+    ax.set_title(
+        "Bus Passenger Delay vs. Total Cross Street Passenger Delay Trade-off",
+        fontsize=12,
+        fontweight="bold",
+    )
+    ax.set_xlabel("Average Bus Passenger Delay (Passenger-seconds)", fontsize=11)
+    ax.set_ylabel("Total Cross Street Passenger Delay (Passenger-seconds)", fontsize=11)
+    ax.legend(bbox_to_anchor=(1.04, 1), loc="upper left", frameon=True, fontsize=9)
+    plt.tight_layout()
+    plt.savefig(os.path.join(output_dir, "bus_vs_cross_street_passenger_delay_scatter.png"), dpi=300)
     plt.close(fig)
 
 
@@ -686,6 +764,7 @@ if __name__ == "__main__":
     plot_monte_carlo_results(df_results, output_dir=output_dir)
     plot_trajectory(df_trajectories, output_dir=output_dir)
     plot_bus_vs_cross_street_delay_scatter(df_results, output_dir=output_dir)
+    plot_bus_vs_cross_street_passenger_delay_scatter(df_results, output_dir=output_dir)
 
     elapsed_seconds = round(time.perf_counter() - start_time)
     formatted_time = str(timedelta(seconds=elapsed_seconds))
