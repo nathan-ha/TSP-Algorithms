@@ -21,6 +21,8 @@
         <!-- <fcd-output value="trajectories.xml"/>
         <fcd-output.attributes value="speed,acceleration,slope,emission"/>
         <emission-output value="emissions.xml"/> -->
+        <!-- <summary-output value="summary.xml"/>
+        <statistic-output value="stats.xml"/> -->
     </output>
 
 

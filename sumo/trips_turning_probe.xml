@@ -23,7 +23,7 @@
     <flow id="uni_east_entry_WB_h7_L_Iowa_reg" type="regular_vehicle" begin="0.00" end="3600.00" perHour="2.00" departLane="best" departSpeed="max" from="1366181508" to="1351943712#0"/>
     <flow id="uni_east_entry_WB_h7_R_Chicago_reg" type="regular_vehicle" begin="0.00" end="3600.00" perHour="1.00" departLane="best" departSpeed="max" from="1366181508" to="475159096"/>
     <flow id="uni_east_entry_WB_h7_R_Iowa_reg" type="regular_vehicle" begin="0.00" end="3600.00" perHour="1.00" departLane="best" departSpeed="max" from="1366181508" to="1214656310#0"/>
-    <!-- <flow id="Chicago_north_entry_SB_h8_L_probe" type="probe_vehicle" begin="3600.00" end="7200.00" perHour="10.00" departLane="best" departSpeed="max" from="474688713" to="626091619#0"/>
+    <flow id="Chicago_north_entry_SB_h8_L_probe" type="probe_vehicle" begin="3600.00" end="7200.00" perHour="10.00" departLane="best" departSpeed="max" from="474688713" to="626091619#0"/>
     <flow id="Chicago_north_entry_SB_h8_L_reg" type="regular_vehicle" begin="3600.00" end="7200.00" perHour="90.00" departLane="best" departSpeed="max" from="474688713" to="626091619#0"/>
     <flow id="Chicago_north_entry_SB_h8_str_probe" type="probe_vehicle" begin="3600.00" end="7200.00" perHour="6.00" departLane="best" departSpeed="max" from="474688713" to="474688711"/>
     <flow id="Chicago_north_entry_SB_h8_str_reg" type="regular_vehicle" begin="3600.00" end="7200.00" perHour="54.00" departLane="best" departSpeed="max" from="474688713" to="474688711"/>
@@ -71,7 +71,7 @@
     <flow id="uni_east_entry_WB_h10_L_Iowa_reg" type="regular_vehicle" begin="10800.00" end="14400.00" perHour="8.00" departLane="best" departSpeed="max" from="1366181508" to="1351943712#0"/>
     <flow id="uni_east_entry_WB_h10_R_Chicago_reg" type="regular_vehicle" begin="10800.00" end="14400.00" perHour="5.00" departLane="best" departSpeed="max" from="1366181508" to="475159096"/>
     <flow id="uni_east_entry_WB_h10_R_Iowa_reg" type="regular_vehicle" begin="10800.00" end="14400.00" perHour="5.00" departLane="best" departSpeed="max" from="1366181508" to="1214656310#0"/>
-    <flow id="Chicago_north_entry_SB_h11_L_probe" type="probe_vehicle" begin="14400.00" end="18000.00" perHour="9.00" departLane="best" departSpeed="max" from="474688713" to="626091619#0"/>
+    <!-- <flow id="Chicago_north_entry_SB_h11_L_probe" type="probe_vehicle" begin="14400.00" end="18000.00" perHour="9.00" departLane="best" departSpeed="max" from="474688713" to="626091619#0"/>
     <flow id="Chicago_north_entry_SB_h11_L_reg" type="regular_vehicle" begin="14400.00" end="18000.00" perHour="81.01" departLane="best" departSpeed="max" from="474688713" to="626091619#0"/>
     <flow id="Chicago_north_entry_SB_h11_str_probe" type="probe_vehicle" begin="14400.00" end="18000.00" perHour="5.00" departLane="best" departSpeed="max" from="474688713" to="474688711"/>
     <flow id="Chicago_north_entry_SB_h11_str_reg" type="regular_vehicle" begin="14400.00" end="18000.00" perHour="49.00" departLane="best" departSpeed="max" from="474688713" to="474688711"/>

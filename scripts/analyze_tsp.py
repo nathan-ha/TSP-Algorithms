@@ -16,14 +16,17 @@ from logic_communication_tsp import CommunicationTSP
 from logic_queue_tsp import QueueTSP
 from logic_cloud_tsp import CloudTSP
 
-NUM_MONTE_CARLO = 10
+NUM_MONTE_CARLO = 8
 CONGESTION_LEVELS = [0.5, 1.0, 2.0, 4.0]  # Traffic demand scaling factors
 BASE_SUMO_CFG = "sumo/osm.sumocfg"
 TARGET_TLS = "GS_cluster_5910933593_9013582988"
-TARGET_TLS_NAME = "University & Iowa"
+TARGET_TLS_NAME = "University Ave. & Iowa Ave."
 
 # Distance that we consider a bus as "approaching" a light
 BUS_APPROACH_DISTANCE = 300.0
+
+AVG_BUS_PASSENGERS = 2.5
+AVG_CAR_PASSENGERS = 1.5
 
 STRATEGIES = {
     "No_TSP": {
@@ -124,6 +127,16 @@ def get_tls_incoming_edges(traci_inst, tls_id):
             incoming_edges.add(edge_id)
     return incoming_edges
 
+def load_results_from_csv(
+    csv_path=os.path.join("results", "tsp_monte_carlo_results.csv"),
+):
+    """Loads Monte Carlo results from CSV"""
+    if not os.path.exists(csv_path):
+        raise FileNotFoundError(f"Results CSV not found: {csv_path}")
+
+    df = pd.read_csv(csv_path)
+
+    return df
 
 def parse_tripinfo_data(tripinfo_file):
     """Parses tripinfo XML for bus travel delay (timeLoss) and HBEFA fuel & emissions."""
@@ -354,11 +367,26 @@ def generate_delay_summary_table(df_results):
     )
 
     return summary
+
+def aggregate_results_across_seeds(df_results):
+    """Averages all simulation metrics across Monte Carlo seeds for each congestion level and strategy."""
+    group_cols = ["scale", "logic", "label"]
+    excluded_cols = set(group_cols) | {"seed_idx"}
+
+    metric_cols = [
+        col
+        for col in df_results.select_dtypes(include=[np.number]).columns
+        if col not in excluded_cols
+    ]
+
+    averaged_df = (
+        df_results.groupby(group_cols, as_index=False, sort=False)[metric_cols]
+        .mean()
+    )
+
+    return averaged_df
     
-
-
-def plot_trajectory(df_traj, output_dir="results"):
-    """Plots distance vs. speed trajectories in separate figures per congestion level."""
+def plot_trajectory(df_traj, output_dir="results", seed_idx=None):
     traj_dir = os.path.join(output_dir, "trajectory")
     os.makedirs(traj_dir, exist_ok=True)
 
@@ -366,105 +394,190 @@ def plot_trajectory(df_traj, output_dir="results"):
         "seaborn-v0_8-whitegrid" if "seaborn-v0_8-whitegrid" in plt.style.available else "default"
     )
 
-    for scale in sorted(df_traj["scale"].unique()):
-        scale_df = df_traj[df_traj["scale"] == scale]
-        fig, ax = plt.subplots(figsize=(20, 7))
+    # Keep ONLY buses that actually approach TARGET_TLS
+    valid_buses = df_traj.dropna(subset=["dist_to_tls"])["bus_id"].unique()
+    sub = df_traj[df_traj["bus_id"].isin(valid_buses)].copy()
+    if seed_idx is not None:
+        sub = sub[sub["seed_idx"] == seed_idx]
 
-        for key, strat in STRATEGIES.items():
-            sub_df = scale_df[scale_df["logic"] == key]
-            unique_buses = sub_df["bus_id"].unique()
+    if sub.empty:
+        print("No matching trajectories found for TARGET_TLS.")
+        return
+
+    # Align x-axis so 0 m = stop line of University Ave. & Iowa Ave.
+    approaching = sub.dropna(subset=["dist_to_tls"])
+    closest_rows = approaching.loc[approaching.groupby("bus_id")["dist_to_tls"].idxmin()]
+    int_dist_map = dict(
+        zip(closest_rows["bus_id"], closest_rows["distance"] + closest_rows["dist_to_tls"])
+    )
+    sub["rel_dist"] = sub["distance"] - sub["bus_id"].map(int_dist_map)
+
+    # Zoom into [-350 m, +350 m] around the target signal
+    window = sub[(sub["rel_dist"] >= -350) & (sub["rel_dist"] <= 350)].copy()
+    line_alpha = 0.75 if seed_idx is not None else 0.22
+
+    # 2x2 grid per congestion level
+    for scale in sorted(window["scale"].unique()):
+        scale_df = window[window["scale"] == scale]
+        fig, axes = plt.subplots(2, 2, figsize=(14, 8), sharex=True, sharey=True)
+
+        for ax, (key, strat) in zip(axes.flat, STRATEGIES.items()):
+            strat_df = scale_df[scale_df["logic"] == key]
             color = STRATEGY_COLORS.get(key, "#333333")
 
-            for idx, bus_id in enumerate(unique_buses):
-                bus_data = sub_df[sub_df["bus_id"] == bus_id].sort_values("distance")
-                label = strat["label"] if idx == 0 else ""
+            for bus_id, bus_data in strat_df.groupby("bus_id", sort=False):
+                bus_data = bus_data.sort_values("step")
                 ax.plot(
-                    bus_data["distance"],
+                    bus_data["rel_dist"],
                     bus_data["speed"],
                     color=color,
-                    alpha=0.4,
-                    linewidth=1.2,
-                    label=label,
+                    alpha=line_alpha,
+                    linewidth=1.3,
                 )
 
-        # Find where the target intersection occurs and label it with its name
-        if "dist_to_tls" in scale_df.columns:
-            approaching_df = scale_df.dropna(subset=["dist_to_tls"])
-            if not approaching_df.empty:
-                # get row idx label for smallest dist to tls for each bus
-                closest_idx = approaching_df.groupby("bus_id")["dist_to_tls"].idxmin()
-                # get row idx data  for smallest dist to tls
-                closest_rows = approaching_df.loc[closest_idx]
-                # get distances that are considered at the TLS
-                raw_int_dists = sorted(
-                    (closest_rows["distance"] + closest_rows["dist_to_tls"]).tolist()
-                )
+            ax.axvline(0, color="#2c3e50", linestyle="--", linewidth=1.2, zorder=5)
+            ax.set_title(strat["label"], fontsize=11, fontweight="bold")
+            ax.set_ylabel("Speed (m/s)")
+            ax.set_xlim(-350, 250)
 
-                # To prevent drawing many lines for the same intersection, cluster the similar distances to intersection together
-                clusters = []
-                for d in raw_int_dists:
-                    if not clusters or d - clusters[-1][-1] > 25.0:
-                        clusters.append([d])
-                    else:
-                        clusters[-1].append(d)
+        for ax in axes[1]:
+            ax.set_xlabel("Distance Relative to Intersection Stop Line (m)")
 
-                xlim = ax.get_xlim()
-                ylim = ax.get_ylim()
-
-                for cluster in clusters:
-                    int_dist = float(np.mean(cluster))
-                    ax.axvline(
-                        x=int_dist,
-                        color="#2c3e50",
-                        linestyle="--",
-                        linewidth=1,
-                        alpha=0.5,
-                        zorder=5,
-                    )
-
-                    near_right_edge = int_dist > xlim[0] + 0.85 * (xlim[1] - xlim[0])
-                    x_offset = -8 if near_right_edge else 8
-                    h_align = "right" if near_right_edge else "left"
-
-                    ax.annotate(
-                        TARGET_TLS_NAME,
-                        xy=(int_dist, ylim[1] * 0.96),
-                        xytext=(x_offset, -4),
-                        textcoords="offset points",
-                        ha=h_align,
-                        va="top",
-                        fontsize=9.5,
-                        fontweight="bold",
-                        color="#2c3e50",
-                        bbox=dict(
-                            boxstyle="round,pad=0.3",
-                            facecolor="white",
-                            edgecolor="#2c3e50",
-                            alpha=0.9,
-                        ),
-                        zorder=6,
-                    )
-
-        ax.set_title(
-            f"Bus Trajectory: Speed vs. Distance Traveled ({scale}x Load)",
+        seed_tag = f"Seed {seed_idx}" if seed_idx is not None else "All Seeds"
+        fig.suptitle(
+            f"Individual Bus Speed Trajectories at {TARGET_TLS_NAME} ({scale}x Load — {seed_tag})",
             fontsize=13,
             fontweight="bold",
         )
-        ax.set_xlabel("Distance Traveled (m)", fontsize=11)
-        ax.set_ylabel("Speed (m/s)", fontsize=11)
-
-        legend = ax.legend(loc="upper right", frameon=True, fontsize=10)
-        for leg_line in legend.get_lines():
-            leg_line.set_alpha(1.0)
-            leg_line.set_linewidth(2.0)
-
         plt.tight_layout()
-        filename = f"bus_speed_vs_distance_scale_{scale}.png"
+        filename = f"raw_bus_trajectories_scale_{scale}.png"
         plt.savefig(os.path.join(traj_dir, filename), dpi=300)
         plt.close(fig)
 
 
 def plot_bus_vs_cross_street_delay_scatter(df, output_dir="results"):
+    """Plots Average Bus Delay vs. Total Cross Street Delay for each TSP algorithm & Congestion Level."""
+    os.makedirs(output_dir, exist_ok=True)
+    plt.style.use(
+        "seaborn-v0_8-whitegrid" if "seaborn-v0_8-whitegrid" in plt.style.available else "default"
+    )
+    fig, ax = plt.subplots(figsize=(9, 6))
+
+    plotted_df = df[df["logic"].isin(STRATEGIES.keys())]
+    x_vals = plotted_df["avg_bus_delay"]
+    y_vals = plotted_df["total_cross_street_delay"]
+
+    # min_val = min(x_vals.min(), y_vals.min())
+    # max_val = max(x_vals.max(), y_vals.max())
+    # pad = 0.05 * (max_val - min_val) if max_val > min_val else 0.05 * max(abs(min_val), 1.0)
+    # lower = min_val - pad if min_val < 0 else max(0.0, min_val - pad)
+    # upper = max_val + pad
+
+    available_markers = ["o", "s", "^", "D", "v", "<", ">", "p", "*", "X", "P", "h"]
+    unique_scales = sorted(df["scale"].unique())
+    marker_map = {
+        scale: available_markers[i % len(available_markers)]
+        for i, scale in enumerate(unique_scales)
+    }
+
+    for key, strat in STRATEGIES.items():
+        color = STRATEGY_COLORS.get(key, "#333333")
+        sub_df = df[df["logic"] == key]
+
+        for scale in sorted(sub_df["scale"].unique()):
+            scale_df = sub_df[sub_df["scale"] == scale]
+            marker = marker_map[scale]
+
+            ax.scatter(
+                scale_df["avg_bus_delay"],
+                scale_df["total_cross_street_delay"],
+                color=color,
+                marker=marker,
+                s=140,
+                alpha=0.85,
+                edgecolors="black",
+                linewidths=1.2,
+                label=f"{strat['label']} ({scale}x Load)",
+            )
+
+    # ax.set_xlim(lower, upper)
+    # ax.set_ylim(lower, upper)
+
+    ax.set_title(
+        "Bus Delay vs. Total Cross Street Delay Trade-off",
+        fontsize=12,
+        fontweight="bold",
+    )
+    ax.set_xlabel("Average Bus Delay (seconds)", fontsize=11)
+    ax.set_ylabel("Total Cross Street Delay (seconds)", fontsize=11)
+    ax.legend(bbox_to_anchor=(1.04, 1), loc="upper left", frameon=True, fontsize=9)
+    plt.tight_layout()
+    plt.savefig(os.path.join(output_dir, "bus_vs_cross_street_delay_scatter.png"), dpi=300)
+    plt.close(fig)
+
+
+
+def plot_bus_vs_cross_street_passenger_delay_scatter(df, avg_bus_passengers=AVG_BUS_PASSENGERS, avg_car_passengers=AVG_CAR_PASSENGERS, output_dir="results"):
+    """Plots Average Bus Delay vs. Total Cross Street Delay for each TSP algorithm & Congestion Level."""
+    os.makedirs(output_dir, exist_ok=True)
+    plt.style.use(
+        "seaborn-v0_8-whitegrid" if "seaborn-v0_8-whitegrid" in plt.style.available else "default"
+    )
+    fig, ax = plt.subplots(figsize=(9, 6))
+
+    plotted_df = df[df["logic"].isin(STRATEGIES.keys())]
+    x_vals = plotted_df["avg_bus_delay"] * avg_bus_passengers
+    y_vals = plotted_df["total_cross_street_delay"] * avg_car_passengers
+
+    # min_val = min(x_vals.min(), y_vals.min())
+    # max_val = max(x_vals.max(), y_vals.max())
+    # pad = 0.05 * (max_val - min_val) if max_val > min_val else 0.05 * max(abs(min_val), 1.0)
+    # lower = min_val - pad if min_val < 0 else max(0.0, min_val - pad)
+    # upper = max_val + pad
+
+    available_markers = ["o", "s", "^", "D", "v", "<", ">", "p", "*", "X", "P", "h"]
+    unique_scales = sorted(df["scale"].unique())
+    marker_map = {
+        scale: available_markers[i % len(available_markers)]
+        for i, scale in enumerate(unique_scales)
+    }
+
+    for key, strat in STRATEGIES.items():
+        color = STRATEGY_COLORS.get(key, "#333333")
+        sub_df = df[df["logic"] == key]
+
+        for scale in sorted(sub_df["scale"].unique()):
+            scale_df = sub_df[sub_df["scale"] == scale]
+            marker = marker_map[scale]
+
+            ax.scatter(
+                scale_df["avg_bus_delay"] * avg_bus_passengers,
+                scale_df["total_cross_street_delay"] * avg_car_passengers,
+                color=color,
+                marker=marker,
+                s=140,
+                alpha=0.85,
+                edgecolors="black",
+                linewidths=1.2,
+                label=f"{strat['label']} ({scale}x Load)",
+            )
+
+    # ax.set_xlim(lower, upper)
+    # ax.set_ylim(lower, upper)
+
+    ax.set_title(
+        "Bus Passenger Delay vs. Total Cross Street Passenger Delay Trade-off",
+        fontsize=12,
+        fontweight="bold",
+    )
+    ax.set_xlabel("Average Bus Passenger Delay (Passenger-seconds)", fontsize=11)
+    ax.set_ylabel("Total Cross Street Passenger Delay (Passenger-seconds)", fontsize=11)
+    ax.legend(bbox_to_anchor=(1.04, 1), loc="upper left", frameon=True, fontsize=9)
+    plt.tight_layout()
+    plt.savefig(os.path.join(output_dir, "bus_vs_cross_street_passenger_delay_scatter.png"), dpi=300)
+    plt.close(fig)
+
+def plot_bus_vs_cross_street_delay_square_scatter(df, output_dir="results"):
     """Plots Average Bus Delay vs. Total Cross Street Delay for each TSP algorithm & Congestion Level."""
     os.makedirs(output_dir, exist_ok=True)
     plt.style.use(
@@ -521,12 +634,12 @@ def plot_bus_vs_cross_street_delay_scatter(df, output_dir="results"):
     ax.set_ylabel("Total Cross Street Delay (seconds)", fontsize=11)
     ax.legend(bbox_to_anchor=(1.04, 1), loc="upper left", frameon=True, fontsize=9)
     plt.tight_layout()
-    plt.savefig(os.path.join(output_dir, "bus_vs_cross_street_delay_scatter.png"), dpi=300)
+    plt.savefig(os.path.join(output_dir, "bus_vs_cross_street_delay_square_scatter.png"), dpi=300)
     plt.close(fig)
 
 
 
-def plot_bus_vs_cross_street_passenger_delay_scatter(df, avg_bus_passengers=30, avg_car_passengers=1.5, output_dir="results"):
+def plot_bus_vs_cross_street_passenger_delay_square_scatter(df, avg_bus_passengers=AVG_BUS_PASSENGERS, avg_car_passengers=AVG_CAR_PASSENGERS, output_dir="results"):
     """Plots Average Bus Delay vs. Total Cross Street Delay for each TSP algorithm & Congestion Level."""
     os.makedirs(output_dir, exist_ok=True)
     plt.style.use(
@@ -583,7 +696,7 @@ def plot_bus_vs_cross_street_passenger_delay_scatter(df, avg_bus_passengers=30, 
     ax.set_ylabel("Total Cross Street Passenger Delay (Passenger-seconds)", fontsize=11)
     ax.legend(bbox_to_anchor=(1.04, 1), loc="upper left", frameon=True, fontsize=9)
     plt.tight_layout()
-    plt.savefig(os.path.join(output_dir, "bus_vs_cross_street_passenger_delay_scatter.png"), dpi=300)
+    plt.savefig(os.path.join(output_dir, "bus_vs_cross_street_passenger_delay_square_scatter.png"), dpi=300)
     plt.close(fig)
 
 
@@ -750,6 +863,9 @@ if __name__ == "__main__":
 
     df_results, df_trajectories = run_monte_carlo_experiments()
 
+    # df_results = load_results_from_csv()
+
+
     output_dir = "results"
     if os.path.exists(output_dir):
         shutil.rmtree(output_dir)
@@ -758,6 +874,9 @@ if __name__ == "__main__":
     df_results.to_csv(os.path.join(output_dir, "tsp_monte_carlo_results.csv"), index=False)
     # df_trajectories.to_csv(os.path.join(output_dir, "tsp_bus_trajectories.csv"), index=False)
 
+    df_avg_results = aggregate_results_across_seeds(df_results)
+    df_avg_results.to_csv(os.path.join(output_dir, "tsp_seed_averaged_results.csv"), index=False)
+
     delay_table = generate_delay_summary_table(df_results)
     delay_table.to_csv(os.path.join(output_dir, "delay_summary_table.csv"), index=False)
 
@@ -765,6 +884,10 @@ if __name__ == "__main__":
     plot_trajectory(df_trajectories, output_dir=output_dir)
     plot_bus_vs_cross_street_delay_scatter(df_results, output_dir=output_dir)
     plot_bus_vs_cross_street_passenger_delay_scatter(df_results, output_dir=output_dir)
+    plot_bus_vs_cross_street_delay_square_scatter(df_results, output_dir=output_dir)
+    plot_bus_vs_cross_street_passenger_delay_square_scatter(df_results, output_dir=output_dir)
+    
+    
 
     elapsed_seconds = round(time.perf_counter() - start_time)
     formatted_time = str(timedelta(seconds=elapsed_seconds))

@@ -1,54 +1,273 @@
 <routes>
+    <route id="1075010" edges="610355621#0 7245118 836240878 610627063 474689215 1454054286 626091618 1366181508 626091622#0 652562907#0 626091624#0 626091617#0 650708094 -474689218 -474689216 -474689217 -626283217">
+        <stop busStop="1075010.0" duration="10" until="0"/>
+        <stop busStop="1075010.1" duration="10" until="174"/>
+        <stop busStop="1075010.2" duration="10" until="286"/>
+    </route>
     <route id="1087010" edges="610355621#0">
-        <stop busStop="1087010.0" duration="10" until="0"/>
+        <stop busStop="1075010.0" duration="10" until="0"/>
+    </route>
+    <route id="1167010" edges="474689216 474689218 626091626 626112463 626112459 626091619#0 626800306#0 648975490#0 1351950250#0 647947602#0 62207017#0 610355621#0">
+        <stop busStop="1167010.0" duration="10" until="0"/>
+        <stop busStop="1167010.1" duration="10" until="68"/>
+        <stop busStop="1167010.2" duration="10" until="97"/>
+        <stop busStop="1075010.0" duration="10" until="392"/>
     </route>
     <route id="2049010" edges="474689216 474689218 626091626 626112463 626112459 626091619#0 626800306#0 648975490#0 1351950250#0 647947602#0 62207017#0 610355621#0">
-        <stop busStop="2049010.0" duration="10" until="0"/>
-        <stop busStop="2049010.1" duration="10" until="63"/>
-        <stop busStop="2049010.2" duration="10" until="90"/>
-        <stop busStop="1087010.0" duration="10" until="364"/>
+        <stop busStop="1167010.0" duration="10" until="0"/>
+        <stop busStop="1167010.1" duration="10" until="63"/>
+        <stop busStop="1167010.2" duration="10" until="90"/>
+        <stop busStop="1075010.0" duration="10" until="364"/>
     </route>
-    <route id="946010" edges="610355621#0 7245118 836240878 610627063 474689215 1454054286 626091618 1366181508 626091622#0 652562907#0 626091624#0 626091617#0 650708094 -474689218 -474689216 -474689217 -626283217">
-        <stop busStop="1087010.0" duration="10" until="0"/>
-        <stop busStop="946010.1" duration="10" until="163"/>
-        <stop busStop="946010.2" duration="10" until="268"/>
+    <route id="374010" edges="610355621#0 7245118 836240878 610627063 474689215 1454054286 626091618 1366181508 626091622#0 652562907#0 626091624#0 626091617#0 650708094 -474689218 -474689216 -474689217 -626283217">
+        <stop busStop="1075010.0" duration="10" until="0"/>
+        <stop busStop="1075010.1" duration="10" until="163"/>
+        <stop busStop="1075010.2" duration="10" until="268"/>
     </route>
-    <route id="210010" edges="475159095#0 475159096 475159103#0 474688712">
-        <stop busStop="210010.0" duration="10" until="0"/>
-        <stop busStop="210010.1" duration="10" until="50"/>
+    <route id="814010" edges="474689216 474689218 626091626 626112463 626112459 626091619#0 626800306#0 648975490#0 1351950250#0 647947602#0 62207017#0 610355621#0">
+        <stop busStop="1167010.0" duration="10" until="0"/>
+        <stop busStop="1167010.1" duration="10" until="78"/>
+        <stop busStop="1167010.2" duration="10" until="110"/>
+        <stop busStop="1075010.0" duration="10" until="448"/>
     </route>
-    <route id="333010" edges="106624244 -1389982145 106624231 610627063 474689215 1454054286 626091618 1366181508 626091622#0 652562907#0 626091624#0 626800306#0 648975490#0 1351950250#0">
-        <stop busStop="333010.0" duration="10" until="0"/>
-        <stop busStop="946010.1" duration="10" until="122"/>
-        <stop busStop="2049010.1" duration="10" until="180"/>
-        <stop busStop="2049010.2" duration="10" until="244"/>
+    <route id="1184010" edges="475159095#0 475159096 475159103#0 474688712">
+        <stop busStop="1184010.0" duration="10" until="0"/>
+        <stop busStop="1184010.1" duration="10" until="62"/>
     </route>
-    <route id="856010" edges="610355621#0 7245118 836240878 7033052 106624244">
-        <stop busStop="1087010.0" duration="10" until="0"/>
-        <stop busStop="856010.1" duration="10" until="51"/>
-        <stop busStop="333010.0" duration="10" until="126"/>
+    <route id="1701010" edges="475159095#0 475159096 475159103#0 474688712">
+        <stop busStop="1184010.0" duration="10" until="0"/>
+        <stop busStop="1184010.1" duration="10" until="50"/>
+    </route>
+    <route id="1234010" edges="1351950253 973970332#0 1352296463 1351943712#0 626091617#0 650708094 -474689218 -474689216 -474689217 -626283217">
+        <stop busStop="1234010.0" duration="10" until="0"/>
+        <stop busStop="1234010.1" duration="10" until="35"/>
+        <stop busStop="1075010.2" duration="10" until="155"/>
+    </route>
+    <route id="1346010" edges="474689216 474689218 626091626 626112463 626112459 626091619#0 626800306#0 648975490#0 1351950250#0">
+        <stop busStop="1167010.0" duration="10" until="0"/>
+        <stop busStop="1167010.1" duration="10" until="79"/>
+        <stop busStop="1167010.2" duration="10" until="112"/>
+    </route>
+    <route id="57010" edges="474689216 474689218 626091626 626112463 626112459 626091619#0 626800306#0 648975490#0 1351950250#0">
+        <stop busStop="1167010.0" duration="10" until="0"/>
+        <stop busStop="1167010.1" duration="10" until="96"/>
+        <stop busStop="1167010.2" duration="10" until="135"/>
+    </route>
+    <route id="717010" edges="1351950253 973970332#0 1352296463 1351943712#0 626091617#0 650708094 -474689218 -474689216 -474689217 -626283217">
+        <stop busStop="1234010.0" duration="10" until="0"/>
+        <stop busStop="1234010.1" duration="10" until="38"/>
+        <stop busStop="1075010.2" duration="10" until="164"/>
+    </route>
+    <route id="787010" edges="474689216 474689218 626091626 626112463 626112459 626091619#0 626800306#0 648975490#0 1351950250#0">
+        <stop busStop="1167010.0" duration="10" until="0"/>
+        <stop busStop="1167010.1" duration="10" until="101"/>
+        <stop busStop="1167010.2" duration="10" until="142"/>
+    </route>
+    <route id="1362010" edges="106624244 -1389982145 106624231 610627063 474689215 1454054286 626091618 1366181508 626091622#0 652562907#0 626091624#0 626800306#0 648975490#0 1351950250#0 647947602#0 62207017#0 610355621#0">
+        <stop busStop="1362010.0" duration="10" until="0"/>
+        <stop busStop="1075010.1" duration="10" until="137"/>
+        <stop busStop="1167010.1" duration="10" until="195"/>
+        <stop busStop="1167010.2" duration="10" until="259"/>
+        <stop busStop="1075010.0" duration="10" until="617"/>
+    </route>
+    <route id="1434010" edges="610355621#0 7245118 836240878 7033052 106624244">
+        <stop busStop="1075010.0" duration="10" until="0"/>
+        <stop busStop="1434010.1" duration="10" until="54"/>
+        <stop busStop="1362010.0" duration="10" until="135"/>
+    </route>
+    <route id="2072010" edges="610355621#0 7245118 836240878 7033052 106624244">
+        <stop busStop="1075010.0" duration="10" until="0"/>
+        <stop busStop="1434010.1" duration="10" until="51"/>
+        <stop busStop="1362010.0" duration="10" until="126"/>
+    </route>
+    <route id="254010" edges="610355621#0 7245118 836240878 7033052 106624244">
+        <stop busStop="1075010.0" duration="10" until="0"/>
+        <stop busStop="1434010.1" duration="10" until="47"/>
+        <stop busStop="1362010.0" duration="10" until="117"/>
+    </route>
+    <route id="302010" edges="106624244 -1389982145 106624231 610627063 474689215 1454054286 626091618 1366181508 626091622#0 652562907#0 626091624#0 626800306#0 648975490#0 1351950250#0 647947602#0 62207017#0 610355621#0">
+        <stop busStop="1362010.0" duration="10" until="0"/>
+        <stop busStop="1075010.1" duration="10" until="122"/>
+        <stop busStop="1167010.1" duration="10" until="180"/>
+        <stop busStop="1167010.2" duration="10" until="244"/>
+        <stop busStop="1075010.0" duration="10" until="602"/>
+    </route>
+    <route id="456010" edges="106624244">
+        <stop busStop="1362010.0" duration="10" until="0"/>
     </route>
     <route id="1049010" edges="475159095#0">
-        <stop busStop="210010.0" duration="10" until="0"/>
+        <stop busStop="1184010.0" duration="10" until="0"/>
     </route>
-    <vehicle id="210010.0" route="210010" type="bus" depart="1100" line="13">
+    <vehicle id="210010.0" route="1701010" type="bus" depart="1140" line="13#1">
         <param key="gtfs.route_name" value="13"/>
         <param key="gtfs.trip_headsign" value="East to Hunter Park"/>
     </vehicle>
-    <vehicle id="2049010.0" route="2049010" type="bus" depart="1146" line="1#1">
+    <vehicle id="2049010.0" route="2049010" type="bus" depart="1186" line="1#3">
         <param key="gtfs.route_name" value="1"/>
         <param key="gtfs.trip_headsign" value="East to UCR via Riverside Vine St Hub"/>
     </vehicle>
-    <vehicle id="946010.0" route="946010" type="bus" depart="1150" line="1#2">
+    <vehicle id="946010.0" route="374010" type="bus" depart="1190" line="1#4">
         <param key="gtfs.route_name" value="1"/>
         <param key="gtfs.trip_headsign" value="West to Corona Smith &amp; 6th via Riverside Vine St H"/>
     </vehicle>
-    <vehicle id="856010.0" route="856010" type="bus" depart="1750" line="16#1">
+    <vehicle id="856010.0" route="2072010" type="bus" depart="1790" line="16#2">
         <param key="gtfs.route_name" value="16"/>
         <param key="gtfs.trip_headsign" value="East to Moreno Valley Mall"/>
     </vehicle>
-    <vehicle id="333010.0" route="333010" type="bus" depart="1988" line="16">
+    <vehicle id="333010.0" route="302010" type="bus" depart="2028" line="16#4">
         <param key="gtfs.route_name" value="16"/>
         <param key="gtfs.trip_headsign" value="West to UC Riverside"/>
+    </vehicle>
+    <vehicle id="374010.0" route="374010" type="bus" depart="2870" line="1#4">
+        <param key="gtfs.route_name" value="1"/>
+        <param key="gtfs.trip_headsign" value="West to Corona Smith &amp; 6th via Riverside Vine St H"/>
+    </vehicle>
+    <vehicle id="1397010.0" route="1167010" type="bus" depart="3678" line="1#2">
+        <param key="gtfs.route_name" value="1"/>
+        <param key="gtfs.trip_headsign" value="East to UCR via Riverside Vine St Hub"/>
+    </vehicle>
+    <vehicle id="1346010.0" route="1346010" type="bus" depart="4036" line="14#1">
+        <param key="gtfs.route_name" value="14"/>
+        <param key="gtfs.trip_headsign" value="East to Loma Linda VA Hospital"/>
+    </vehicle>
+    <vehicle id="254010.0" route="254010" type="bus" depart="4490" line="16#3">
+        <param key="gtfs.route_name" value="16"/>
+        <param key="gtfs.trip_headsign" value="East to Moreno Valley Mall"/>
+    </vehicle>
+    <vehicle id="1234010.0" route="1234010" type="bus" depart="4908" line="14">
+        <param key="gtfs.route_name" value="14"/>
+        <param key="gtfs.trip_headsign" value="West to Galleria at Tyler"/>
+    </vehicle>
+    <vehicle id="378010.0" route="1075010" type="bus" depart="4910" line="1">
+        <param key="gtfs.route_name" value="1"/>
+        <param key="gtfs.trip_headsign" value="West to Corona Smith &amp; 6th via Riverside Vine St H"/>
+    </vehicle>
+    <vehicle id="302010.0" route="302010" type="bus" depart="4968" line="16#4">
+        <param key="gtfs.route_name" value="16"/>
+        <param key="gtfs.trip_headsign" value="West to UC Riverside"/>
+    </vehicle>
+    <vehicle id="1933010.0" route="1701010" type="bus" depart="5280" line="13#1">
+        <param key="gtfs.route_name" value="13"/>
+        <param key="gtfs.trip_headsign" value="East to Hunter Park"/>
+    </vehicle>
+    <vehicle id="1830010.0" route="1167010" type="bus" depart="6138" line="1#2">
+        <param key="gtfs.route_name" value="1"/>
+        <param key="gtfs.trip_headsign" value="East to UCR via Riverside Vine St Hub"/>
+    </vehicle>
+    <vehicle id="988010.0" route="1075010" type="bus" depart="6530" line="1">
+        <param key="gtfs.route_name" value="1"/>
+        <param key="gtfs.trip_headsign" value="West to Corona Smith &amp; 6th via Riverside Vine St H"/>
+    </vehicle>
+    <vehicle id="2072010.0" route="2072010" type="bus" depart="6770" line="16#2">
+        <param key="gtfs.route_name" value="16"/>
+        <param key="gtfs.trip_headsign" value="East to Moreno Valley Mall"/>
+    </vehicle>
+    <vehicle id="253010.0" route="1362010" type="bus" depart="7413" line="16">
+        <param key="gtfs.route_name" value="16"/>
+        <param key="gtfs.trip_headsign" value="West to UC Riverside"/>
+    </vehicle>
+    <vehicle id="57010.0" route="57010" type="bus" depart="7533" line="14#2">
+        <param key="gtfs.route_name" value="14"/>
+        <param key="gtfs.trip_headsign" value="East to Loma Linda VA Hospital"/>
+    </vehicle>
+    <vehicle id="1314010.0" route="1075010" type="bus" depart="7610" line="1">
+        <param key="gtfs.route_name" value="1"/>
+        <param key="gtfs.trip_headsign" value="West to Corona Smith &amp; 6th via Riverside Vine St H"/>
+    </vehicle>
+    <vehicle id="1827010.0" route="1167010" type="bus" depart="7938" line="1#2">
+        <param key="gtfs.route_name" value="1"/>
+        <param key="gtfs.trip_headsign" value="East to UCR via Riverside Vine St Hub"/>
+    </vehicle>
+    <vehicle id="1244010.0" route="1234010" type="bus" depart="8568" line="14">
+        <param key="gtfs.route_name" value="14"/>
+        <param key="gtfs.trip_headsign" value="West to Galleria at Tyler"/>
+    </vehicle>
+    <vehicle id="1434010.0" route="1434010" type="bus" depart="8750" line="16#1">
+        <param key="gtfs.route_name" value="16"/>
+        <param key="gtfs.trip_headsign" value="East to Moreno Valley Mall"/>
+    </vehicle>
+    <vehicle id="1362010.0" route="1362010" type="bus" depart="9153" line="16">
+        <param key="gtfs.route_name" value="16"/>
+        <param key="gtfs.trip_headsign" value="West to UC Riverside"/>
+    </vehicle>
+    <vehicle id="1701010.0" route="1701010" type="bus" depart="9240" line="13#1">
+        <param key="gtfs.route_name" value="13"/>
+        <param key="gtfs.trip_headsign" value="East to Hunter Park"/>
+    </vehicle>
+    <vehicle id="875010.0" route="1075010" type="bus" depart="9590" line="1">
+        <param key="gtfs.route_name" value="1"/>
+        <param key="gtfs.trip_headsign" value="West to Corona Smith &amp; 6th via Riverside Vine St H"/>
+    </vehicle>
+    <vehicle id="1302010.0" route="1167010" type="bus" depart="9858" line="1#2">
+        <param key="gtfs.route_name" value="1"/>
+        <param key="gtfs.trip_headsign" value="East to UCR via Riverside Vine St Hub"/>
+    </vehicle>
+    <vehicle id="1758010.0" route="1434010" type="bus" depart="10550" line="16#1">
+        <param key="gtfs.route_name" value="16"/>
+        <param key="gtfs.trip_headsign" value="East to Moreno Valley Mall"/>
+    </vehicle>
+    <vehicle id="782010.0" route="1362010" type="bus" depart="10893" line="16">
+        <param key="gtfs.route_name" value="16"/>
+        <param key="gtfs.trip_headsign" value="West to UC Riverside"/>
+    </vehicle>
+    <vehicle id="1075010.0" route="1075010" type="bus" depart="10910" line="1">
+        <param key="gtfs.route_name" value="1"/>
+        <param key="gtfs.trip_headsign" value="West to Corona Smith &amp; 6th via Riverside Vine St H"/>
+    </vehicle>
+    <vehicle id="1167010.0" route="1167010" type="bus" depart="11178" line="1#2">
+        <param key="gtfs.route_name" value="1"/>
+        <param key="gtfs.trip_headsign" value="East to UCR via Riverside Vine St Hub"/>
+    </vehicle>
+    <vehicle id="787010.0" route="787010" type="bus" depart="11299" line="14#4">
+        <param key="gtfs.route_name" value="14"/>
+        <param key="gtfs.trip_headsign" value="East to Loma Linda VA Hospital"/>
+    </vehicle>
+    <vehicle id="1719010.0" route="1434010" type="bus" depart="11450" line="16#1">
+        <param key="gtfs.route_name" value="16"/>
+        <param key="gtfs.trip_headsign" value="East to Moreno Valley Mall"/>
+    </vehicle>
+    <vehicle id="1641010.0" route="1075010" type="bus" depart="11870" line="1">
+        <param key="gtfs.route_name" value="1"/>
+        <param key="gtfs.trip_headsign" value="West to Corona Smith &amp; 6th via Riverside Vine St H"/>
+    </vehicle>
+    <vehicle id="717010.0" route="717010" type="bus" depart="12411" line="14#3">
+        <param key="gtfs.route_name" value="14"/>
+        <param key="gtfs.trip_headsign" value="West to Galleria at Tyler"/>
+    </vehicle>
+    <vehicle id="1934010.0" route="1434010" type="bus" depart="12470" line="16#1">
+        <param key="gtfs.route_name" value="16"/>
+        <param key="gtfs.trip_headsign" value="East to Moreno Valley Mall"/>
+    </vehicle>
+    <vehicle id="430010.0" route="1362010" type="bus" depart="12573" line="16">
+        <param key="gtfs.route_name" value="16"/>
+        <param key="gtfs.trip_headsign" value="West to UC Riverside"/>
+    </vehicle>
+    <vehicle id="2013010.0" route="1075010" type="bus" depart="12770" line="1">
+        <param key="gtfs.route_name" value="1"/>
+        <param key="gtfs.trip_headsign" value="West to Corona Smith &amp; 6th via Riverside Vine St H"/>
+    </vehicle>
+    <vehicle id="1184010.0" route="1184010" type="bus" depart="12828" line="13">
+        <param key="gtfs.route_name" value="13"/>
+        <param key="gtfs.trip_headsign" value="East to Hunter Park"/>
+    </vehicle>
+    <vehicle id="2130010.0" route="1434010" type="bus" depart="13190" line="16#1">
+        <param key="gtfs.route_name" value="16"/>
+        <param key="gtfs.trip_headsign" value="East to Moreno Valley Mall"/>
+    </vehicle>
+    <vehicle id="814010.0" route="814010" type="bus" depart="13282" line="1#5">
+        <param key="gtfs.route_name" value="1"/>
+        <param key="gtfs.trip_headsign" value="East to UCR via Riverside Vine St Hub"/>
+    </vehicle>
+    <vehicle id="1885010.0" route="1362010" type="bus" depart="13473" line="16">
+        <param key="gtfs.route_name" value="16"/>
+        <param key="gtfs.trip_headsign" value="West to UC Riverside"/>
+    </vehicle>
+    <vehicle id="394010.0" route="1075010" type="bus" depart="13670" line="1">
+        <param key="gtfs.route_name" value="1"/>
+        <param key="gtfs.trip_headsign" value="West to Corona Smith &amp; 6th via Riverside Vine St H"/>
+    </vehicle>
+    <vehicle id="321010.0" route="1434010" type="bus" depart="14090" line="16#1">
+        <param key="gtfs.route_name" value="16"/>
+        <param key="gtfs.trip_headsign" value="East to Moreno Valley Mall"/>
     </vehicle>
 </routes>
