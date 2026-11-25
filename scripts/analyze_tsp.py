@@ -2,7 +2,7 @@ import os
 import random
 import time
 from datetime import timedelta
-import traci
+import libsumo as traci
 import warnings
 import xml.etree.ElementTree as ET
 import matplotlib.pyplot as plt
@@ -10,14 +10,18 @@ import pandas as pd
 import numpy as np
 import shutil
 import gzip
-
+import math
 from logic_no_tsp import BaselineLogic
 from logic_communication_tsp import CommunicationTSP
 from logic_queue_tsp import QueueTSP
 from logic_cloud_tsp import CloudTSP
 
-NUM_MONTE_CARLO = 8
-CONGESTION_LEVELS = [0.5, 1.0, 2.0, 4.0]  # Traffic demand scaling factors
+# Use a previous simulation run to re-generate plots
+# This does not regenerate trajectories, so save those before setting this to true.
+LOAD_FROM_PREV_DATA = False
+
+NUM_MONTE_CARLO = 10
+CONGESTION_LEVELS = [0.5, 1.0, 1.5, 2.0, 3.0, 4.0]  # Traffic demand scaling factors
 BASE_SUMO_CFG = "sumo/osm.sumocfg"
 TARGET_TLS = "GS_cluster_5910933593_9013582988"
 TARGET_TLS_NAME = "University Ave. & Iowa Ave."
@@ -25,7 +29,7 @@ TARGET_TLS_NAME = "University Ave. & Iowa Ave."
 # Distance that we consider a bus as "approaching" a light
 BUS_APPROACH_DISTANCE = 300.0
 
-AVG_BUS_PASSENGERS = 2.5
+AVG_BUS_PASSENGERS = 7.5
 AVG_CAR_PASSENGERS = 1.5
 
 STRATEGIES = {
@@ -53,7 +57,6 @@ STRATEGY_COLORS = {
     "Queue_TSP": "#2ecc71",  # Green
     "Cloud_TSP": "#9b59b6",  # Purple
 }
-
 
 
 def create_bus_invariant_sumocfg(base_cfg, scale):
@@ -114,7 +117,7 @@ def create_bus_invariant_sumocfg(base_cfg, scale):
     temp_files.append(tmp_cfg_path)
 
     return tmp_cfg_path, temp_files
-    
+
 
 def get_tls_incoming_edges(traci_inst, tls_id):
     """Find all incoming edge IDs controlled by the target traffic light."""
@@ -127,6 +130,7 @@ def get_tls_incoming_edges(traci_inst, tls_id):
             incoming_edges.add(edge_id)
     return incoming_edges
 
+
 def load_results_from_csv(
     csv_path=os.path.join("results", "tsp_monte_carlo_results.csv"),
 ):
@@ -138,53 +142,13 @@ def load_results_from_csv(
 
     return df
 
-def parse_tripinfo_data(tripinfo_file):
-    """Parses tripinfo XML for bus travel delay (timeLoss) and HBEFA fuel & emissions."""
-    tree = ET.parse(tripinfo_file)
-    root = tree.getroot()
 
-    bus_delays, bus_fuels, bus_co2s, bus_pmx, bus_nox = [], [], [], [], []
-    overall_fuel, overall_co2 = 0.0, 0.0
-
-    for trip in root.findall("tripinfo"):
-        vid = trip.get("id", "")
-        vtype = trip.get("vType", "")
-
-        raw_time_loss = trip.get("timeLoss")
-        time_loss = float(raw_time_loss) if raw_time_loss is not None else 0.0
-        emissions = trip.find("emissions")
-        fuel_abs = float(emissions.get("fuel_abs")) if emissions is not None else 0.0
-        co2_abs = float(emissions.get("CO2_abs")) if emissions is not None else 0.0
-        nox_abs = float(emissions.get("NOx_abs")) if emissions is not None else 0.0
-        pmx_abs = float(emissions.get("PMx_abs")) if emissions is not None else 0.0
-
-        overall_fuel += fuel_abs
-        overall_co2 += co2_abs
-
-        if "bus" in vtype.lower() or "bus" in vid.lower():
-            bus_delays.append(time_loss)
-            bus_fuels.append(fuel_abs)
-            bus_co2s.append(co2_abs)
-            bus_pmx.append(pmx_abs)
-            bus_nox.append(nox_abs)
-
-    avg_bus_delay = np.mean(bus_delays) if bus_delays else 0.0
-    avg_bus_fuel = np.mean(bus_fuels) if bus_fuels else 0.0
-    avg_bus_co2 = np.mean(bus_co2s) if bus_co2s else 0.0
-    avg_bus_NOx = np.mean(bus_nox) if bus_nox else 0.0
-    avg_bus_PMx = np.mean(bus_pmx) if bus_pmx else 0.0
-    total_bus_delay = float(np.sum(bus_delays)) if bus_delays else 0.0
-
-    return {
-        "avg_bus_delay": avg_bus_delay,
-        "total_bus_delay": total_bus_delay,
-        "avg_bus_fuel": avg_bus_fuel / 1e6,
-        "avg_bus_co2": avg_bus_co2 / 1e6,
-        "total_fuel": overall_fuel / 1e6,
-        "total_co2": overall_co2 / 1e6,
-        "avg_bus_NOx": avg_bus_NOx / 1e6,
-        "avg_bus_PMx": avg_bus_PMx / 1e6,
-    }
+def _step_emission_mg(traci_inst, vid, getter_name, step_length):
+    """Converts mg/s to mg."""
+    val = getattr(traci_inst.vehicle, getter_name)(vid)
+    if val is None or val < -1e9:
+        return 0.0
+    return float(val) * step_length
 
 
 def run_monte_carlo_experiments():
@@ -196,7 +160,7 @@ def run_monte_carlo_experiments():
     for scale in CONGESTION_LEVELS:
         cfg_to_use, temp_cfg_files = create_bus_invariant_sumocfg(BASE_SUMO_CFG, scale)
         for seed_idx in range(NUM_MONTE_CARLO):
-            random_seed = random.randint(0, 1000)
+            random_seed = random.randint(0, 999999)
 
             for key, strat in STRATEGIES.items():
                 print("*" * 20)
@@ -208,14 +172,10 @@ def run_monte_carlo_experiments():
                 )
                 print("*" * 20)
 
-                trip_out = f"trip_{key}_s{scale}_r{seed_idx}.xml"
-
                 sumo_cmd = [
                     "sumo",
                     "-c",
                     cfg_to_use,
-                    "--tripinfo-output",
-                    trip_out,
                     "--seed",
                     str(random_seed),
                     "--scale",
@@ -236,7 +196,16 @@ def run_monte_carlo_experiments():
 
                 step_length = traci.simulation.getDeltaT()
                 tls_incoming_edges = get_tls_incoming_edges(traci, TARGET_TLS)
+                tls_edge_directions = get_tls_edge_directions(traci, TARGET_TLS)
                 cross_street_veh_delays = {}
+                target_tls_bus_delays = {}
+
+                overall_fuel_mg = 0.0
+                overall_co2_mg = 0.0
+                bus_fuel_mg = {}
+                bus_co2_mg = {}
+                bus_nox_mg = {}
+                bus_pmx_mg = {}
 
                 tsp_instance = strat["factory"]()
                 step = 0
@@ -246,29 +215,61 @@ def run_monte_carlo_experiments():
                     while traci.simulation.getMinExpectedNumber() > 0:
                         traci.simulationStep()
                         tsp_instance.apply_tsp_logic(traci, step)
+                        print("Step", step, end='\r')
 
                         approaching_buses = []
+                        all_vids = traci.vehicle.getIDList()
 
-                        for vid in traci.vehicle.getIDList():
+                        for vid in all_vids:
                             vtype = traci.vehicle.getTypeID(vid)
+                            is_bus = "bus" in vtype.lower() or "bus" in vid.lower()
 
-                            if "bus" in vtype.lower() or "bus" in vid.lower():
+                            if is_bus:
                                 speed = traci.vehicle.getSpeed(vid)
-                                acceleration = traci.vehicle.getAcceleration(vid)
                                 dist_to_target_tls = None
+                                approaching_edge = None
+                                is_approaching = False
+
                                 # Check if a bus is approaching intersection
                                 for tls_id, _, dist, state in traci.vehicle.getNextTLS(vid):
                                     if tls_id == TARGET_TLS:
                                         dist_to_target_tls = dist
-                                        if dist <= BUS_APPROACH_DISTANCE:
-                                            route = traci.vehicle.getRoute(vid)
-                                            route_idx = traci.vehicle.getRouteIndex(vid)
-                                            # Mark the edges that have buses on them
-                                            for edge in route[route_idx:]:
-                                                if edge in tls_incoming_edges:
+                                        route = traci.vehicle.getRoute(vid)
+                                        route_idx = traci.vehicle.getRouteIndex(vid)
+                                        for edge in route[route_idx:]:
+                                            if edge in tls_incoming_edges:
+                                                approaching_edge = edge
+                                                if dist <= BUS_APPROACH_DISTANCE:
+                                                    is_approaching = True
                                                     approaching_buses.append((dist, state, edge))
-                                                    break
+
+                                                    allowed_speed = traci.vehicle.getAllowedSpeed(vid)
+                                                    if allowed_speed > 0:
+                                                        step_delay = step_length * max(
+                                                            0.0, 1.0 - (speed / allowed_speed)
+                                                        )
+                                                        target_tls_bus_delays[vid] = (
+                                                            target_tls_bus_delays.get(vid, 0.0)
+                                                            + step_delay
+                                                        )
+                                                break
                                         break
+
+                                if is_approaching:
+                                    b_fuel_mg = _step_emission_mg(
+                                        traci, vid, "getFuelConsumption", step_length
+                                    )
+                                    b_co2_mg = _step_emission_mg(
+                                        traci, vid, "getCO2Emission", step_length
+                                    )
+                                    bus_fuel_mg[vid] = bus_fuel_mg.get(vid, 0.0) + b_fuel_mg
+                                    bus_co2_mg[vid] = bus_co2_mg.get(vid, 0.0) + b_co2_mg
+                                    bus_nox_mg[vid] = bus_nox_mg.get(vid, 0.0) + _step_emission_mg(
+                                        traci, vid, "getNOxEmission", step_length
+                                    )
+                                    bus_pmx_mg[vid] = bus_pmx_mg.get(vid, 0.0) + _step_emission_mg(
+                                        traci, vid, "getPMxEmission", step_length
+                                    )
 
                                 trajectories.append(
                                     {
@@ -280,11 +281,20 @@ def run_monte_carlo_experiments():
                                         "distance": traci.vehicle.getDistance(vid),
                                         "speed": speed,
                                         "dist_to_tls": dist_to_target_tls,
+                                        "approach_edge": approaching_edge,
+                                        "approach_direction": tls_edge_directions.get(approaching_edge),
                                     }
                                 )
 
-                        # Determine what is cross street traffic
                         if approaching_buses:
+                            for vid in all_vids:
+                                overall_fuel_mg += _step_emission_mg(
+                                    traci, vid, "getFuelConsumption", step_length
+                                )
+                                overall_co2_mg += _step_emission_mg(
+                                    traci, vid, "getCO2Emission", step_length
+                                )
+
                             # If a bus is at a green light, then it is not cross street traffic
                             bus_corridor_edges = {
                                 edge for _, state, edge in approaching_buses if state in ("G", "g")
@@ -313,24 +323,37 @@ def run_monte_carlo_experiments():
                 finally:
                     traci.close()
 
-                    data = parse_tripinfo_data(trip_out)
                     delay_values = list(cross_street_veh_delays.values())
-                    data.update(
-                        {
-                            "total_cross_street_delay": (
-                                float(np.sum(delay_values)) if delay_values else 0.0
-                            ),
-                            "avg_cross_street_delay": (
-                                float(np.mean(delay_values)) if delay_values else 0.0
-                            ),
-                            "logic": key,
-                            "label": strat["label"],
-                            "scale": scale,
-                            "seed_idx": seed_idx,
-                        }
-                    )
-                    if os.path.exists(trip_out):
-                        os.remove(trip_out)
+                    bus_delay_values = list(target_tls_bus_delays.values())
+                    fuel_vals = list(bus_fuel_mg.values())
+                    co2_vals = list(bus_co2_mg.values())
+                    nox_vals = list(bus_nox_mg.values())
+                    pmx_vals = list(bus_pmx_mg.values())
+
+                    data = {
+                        "avg_bus_delay": (
+                            float(np.mean(bus_delay_values)) if bus_delay_values else 0.0
+                        ),
+                        "total_bus_delay": (
+                            float(np.sum(bus_delay_values)) if bus_delay_values else 0.0
+                        ),
+                        "avg_bus_fuel": (float(np.mean(fuel_vals)) / 1e6) if fuel_vals else 0.0,
+                        "avg_bus_co2": (float(np.mean(co2_vals)) / 1e6) if co2_vals else 0.0,
+                        "total_fuel": overall_fuel_mg / 1e6,
+                        "total_co2": overall_co2_mg / 1e6,
+                        "avg_bus_NOx": (float(np.mean(nox_vals)) / 1e6) if nox_vals else 0.0,
+                        "avg_bus_PMx": (float(np.mean(pmx_vals)) / 1e6) if pmx_vals else 0.0,
+                        "total_cross_street_delay": (
+                            float(np.sum(delay_values)) if delay_values else 0.0
+                        ),
+                        "avg_cross_street_delay": (
+                            float(np.mean(delay_values)) if delay_values else 0.0
+                        ),
+                        "logic": key,
+                        "label": strat["label"],
+                        "scale": scale,
+                        "seed_idx": seed_idx,
+                    }
                 results.append(data)
                 runs += 1
 
@@ -340,33 +363,6 @@ def run_monte_carlo_experiments():
 
     return pd.DataFrame(results), pd.DataFrame(trajectories)
 
-
-def generate_delay_summary_table(df_results):
-    """Creates a table with Bus Delay in one column, Cross Street Delay in another, per congestion level & TSP strategy."""
-    summary = (
-        df_results.groupby(["scale", "label"])
-        .agg(
-            {
-                "avg_bus_delay": "mean",
-                "total_cross_street_delay": "mean",
-                "avg_cross_street_delay": "mean",
-            }
-        )
-        .reset_index()
-    )
-
-    summary.rename(
-        columns={
-            "scale": "Congestion Level",
-            "label": "TSP Algorithm",
-            "avg_bus_delay": "Avg Bus Delay (s)",
-            "total_cross_street_delay": "Total Cross Street Delay (s)",
-            "avg_cross_street_delay": "Avg Cross Street Delay per Veh (s)",
-        },
-        inplace=True,
-    )
-
-    return summary
 
 def aggregate_results_across_seeds(df_results):
     """Averages all simulation metrics across Monte Carlo seeds for each congestion level and strategy."""
@@ -385,11 +381,45 @@ def aggregate_results_across_seeds(df_results):
     )
 
     return averaged_df
-    
-def plot_trajectory(df_traj, output_dir="results", seed_idx=None):
-    traj_dir = os.path.join(output_dir, "trajectory")
-    os.makedirs(traj_dir, exist_ok=True)
 
+
+def get_tls_edge_directions(traci_inst, tls_id):
+    """Map each incoming edge ID at tls_id to the compass direction vehicles approach from."""
+    controlled_lanes = traci_inst.trafficlight.getControlledLanes(tls_id)
+    edge_directions = {}
+
+    for lane in controlled_lanes:
+        if lane.startswith(":"):
+            continue
+        edge_id = lane.rsplit("_", 1)[0] if "_" in lane else lane
+        if edge_id in edge_directions:
+            continue
+
+        shape = traci_inst.lane.getShape(lane)
+        if len(shape) < 2:
+            edge_directions[edge_id] = "Unknown"
+            continue
+
+        # Use the final segment approaching the stop line (handles curved roads)
+        (x1, y1), (x2, y2) = shape[-2], shape[-1]
+        angle = math.degrees(math.atan2(y2 - y1, x2 - x1)) % 360
+
+        # Heading -> direction the bus is coming FROM (SUMO: +x is East, +y is North)
+        if angle >= 315 or angle < 45:
+            direction = "West (Eastbound)"
+        elif 45 <= angle < 135:
+            direction = "South (Northbound)"
+        elif 135 <= angle < 225:
+            direction = "East (Westbound)"
+        else:
+            direction = "North (Southbound)"
+
+        edge_directions[edge_id] = direction
+
+    return edge_directions
+
+
+def plot_trajectory(df_traj, output_dir="results", seed_idx=None):
     plt.style.use(
         "seaborn-v0_8-whitegrid" if "seaborn-v0_8-whitegrid" in plt.style.available else "default"
     )
@@ -412,51 +442,69 @@ def plot_trajectory(df_traj, output_dir="results", seed_idx=None):
     )
     sub["rel_dist"] = sub["distance"] - sub["bus_id"].map(int_dist_map)
 
+    # Propagate approach_edge and approach_direction across all trajectory steps of each bus
+    edge_rows = sub.dropna(subset=["approach_edge"]).drop_duplicates("bus_id")
+    bus_edge_map = dict(zip(edge_rows["bus_id"], edge_rows["approach_edge"]))
+    sub["approach_edge"] = sub["bus_id"].map(bus_edge_map).fillna("unknown_edge")
+
+    if "approach_direction" in sub.columns:
+        dir_rows = sub.dropna(subset=["approach_direction"]).drop_duplicates("bus_id")
+        bus_dir_map = dict(zip(dir_rows["bus_id"], dir_rows["approach_direction"]))
+        sub["approach_direction"] = sub["bus_id"].map(bus_dir_map).fillna("Unknown")
+    else:
+        sub["approach_direction"] = "Unknown"
+
     # Zoom into [-350 m, +350 m] around the target signal
     window = sub[(sub["rel_dist"] >= -350) & (sub["rel_dist"] <= 350)].copy()
     line_alpha = 0.75 if seed_idx is not None else 0.22
 
-    # 2x2 grid per congestion level
+    # 2x2 grid per congestion level and approaching direction
     for scale in sorted(window["scale"].unique()):
         scale_df = window[window["scale"] == scale]
-        fig, axes = plt.subplots(2, 2, figsize=(14, 8), sharex=True, sharey=True)
 
-        for ax, (key, strat) in zip(axes.flat, STRATEGIES.items()):
-            strat_df = scale_df[scale_df["logic"] == key]
-            color = STRATEGY_COLORS.get(key, "#333333")
+        for edge_id in sorted(scale_df["approach_edge"].unique()):
+            dir_df = scale_df[scale_df["approach_edge"] == edge_id]
+            fig, axes = plt.subplots(2, 2, figsize=(14, 8), sharex=True, sharey=True)
 
-            for bus_id, bus_data in strat_df.groupby("bus_id", sort=False):
-                bus_data = bus_data.sort_values("step")
-                ax.plot(
-                    bus_data["rel_dist"],
-                    bus_data["speed"],
-                    color=color,
-                    alpha=line_alpha,
-                    linewidth=1.3,
-                )
+            for ax, (key, strat) in zip(axes.flat, STRATEGIES.items()):
+                strat_df = dir_df[dir_df["logic"] == key]
+                color = STRATEGY_COLORS.get(key, "#333333")
 
-            ax.axvline(0, color="#2c3e50", linestyle="--", linewidth=1.2, zorder=5)
-            ax.set_title(strat["label"], fontsize=11, fontweight="bold")
-            ax.set_ylabel("Speed (m/s)")
-            ax.set_xlim(-350, 250)
+                for bus_id, bus_data in strat_df.groupby("bus_id", sort=False):
+                    bus_data = bus_data.sort_values("step")
+                    ax.plot(
+                        bus_data["rel_dist"],
+                        bus_data["speed"],
+                        color=color,
+                        alpha=line_alpha,
+                        linewidth=1.3,
+                    )
 
-        for ax in axes[1]:
-            ax.set_xlabel("Distance Relative to Intersection Stop Line (m)")
+                ax.axvline(0, color="#2c3e50", linestyle="--", linewidth=1.2, zorder=5)
+                ax.set_title(strat["label"], fontsize=11, fontweight="bold")
+                ax.set_ylabel("Speed (m/s)")
+                ax.set_xlim(-350, 250)
 
-        seed_tag = f"Seed {seed_idx}" if seed_idx is not None else "All Seeds"
-        fig.suptitle(
-            f"Individual Bus Speed Trajectories at {TARGET_TLS_NAME} ({scale}x Load — {seed_tag})",
-            fontsize=13,
-            fontweight="bold",
-        )
-        plt.tight_layout()
-        filename = f"raw_bus_trajectories_scale_{scale}.png"
-        plt.savefig(os.path.join(traj_dir, filename), dpi=300)
-        plt.close(fig)
+            for ax in axes[1]:
+                ax.set_xlabel("Distance Relative to Intersection Stop Line (m)")
+
+            direction = dir_df["approach_direction"].iloc[0]
+            seed_tag = f"Seed {seed_idx}" if seed_idx is not None else "All Seeds"
+            fig.suptitle(
+                f"Bus Speed Trajectories at {TARGET_TLS_NAME} — Approaching from {direction} ({scale}x Load, {seed_tag})",
+                fontsize=13,
+                fontweight="bold",
+            )
+
+            plt.tight_layout()
+            safe_edge = str(edge_id).replace("/", "_").replace("#", "_")
+            filename = f"bus_trajectories_scale_{scale}_edge_{safe_edge}.png"
+            plt.savefig(os.path.join(output_dir, filename), dpi=300)
+            plt.close(fig)
 
 
 def plot_bus_vs_cross_street_delay_scatter(df, output_dir="results"):
-    """Plots Average Bus Delay vs. Total Cross Street Delay for each TSP algorithm & Congestion Level."""
+    """Plots Total Bus Delay vs. Total Cross Street Delay for each TSP algorithm & Congestion Level."""
     os.makedirs(output_dir, exist_ok=True)
     plt.style.use(
         "seaborn-v0_8-whitegrid" if "seaborn-v0_8-whitegrid" in plt.style.available else "default"
@@ -464,14 +512,8 @@ def plot_bus_vs_cross_street_delay_scatter(df, output_dir="results"):
     fig, ax = plt.subplots(figsize=(9, 6))
 
     plotted_df = df[df["logic"].isin(STRATEGIES.keys())]
-    x_vals = plotted_df["avg_bus_delay"]
+    x_vals = plotted_df["total_bus_delay"]
     y_vals = plotted_df["total_cross_street_delay"]
-
-    # min_val = min(x_vals.min(), y_vals.min())
-    # max_val = max(x_vals.max(), y_vals.max())
-    # pad = 0.05 * (max_val - min_val) if max_val > min_val else 0.05 * max(abs(min_val), 1.0)
-    # lower = min_val - pad if min_val < 0 else max(0.0, min_val - pad)
-    # upper = max_val + pad
 
     available_markers = ["o", "s", "^", "D", "v", "<", ">", "p", "*", "X", "P", "h"]
     unique_scales = sorted(df["scale"].unique())
@@ -489,7 +531,7 @@ def plot_bus_vs_cross_street_delay_scatter(df, output_dir="results"):
             marker = marker_map[scale]
 
             ax.scatter(
-                scale_df["avg_bus_delay"],
+                scale_df["total_bus_delay"],
                 scale_df["total_cross_street_delay"],
                 color=color,
                 marker=marker,
@@ -500,15 +542,12 @@ def plot_bus_vs_cross_street_delay_scatter(df, output_dir="results"):
                 label=f"{strat['label']} ({scale}x Load)",
             )
 
-    # ax.set_xlim(lower, upper)
-    # ax.set_ylim(lower, upper)
-
     ax.set_title(
         "Bus Delay vs. Total Cross Street Delay Trade-off",
         fontsize=12,
         fontweight="bold",
     )
-    ax.set_xlabel("Average Bus Delay (seconds)", fontsize=11)
+    ax.set_xlabel("Total Bus Delay (seconds)", fontsize=11)
     ax.set_ylabel("Total Cross Street Delay (seconds)", fontsize=11)
     ax.legend(bbox_to_anchor=(1.04, 1), loc="upper left", frameon=True, fontsize=9)
     plt.tight_layout()
@@ -516,9 +555,13 @@ def plot_bus_vs_cross_street_delay_scatter(df, output_dir="results"):
     plt.close(fig)
 
 
-
-def plot_bus_vs_cross_street_passenger_delay_scatter(df, avg_bus_passengers=AVG_BUS_PASSENGERS, avg_car_passengers=AVG_CAR_PASSENGERS, output_dir="results"):
-    """Plots Average Bus Delay vs. Total Cross Street Delay for each TSP algorithm & Congestion Level."""
+def plot_bus_vs_cross_street_passenger_delay_scatter(
+    df,
+    avg_bus_passengers=AVG_BUS_PASSENGERS,
+    avg_car_passengers=AVG_CAR_PASSENGERS,
+    output_dir="results",
+):
+    """Plots Total Bus Delay vs. Total Cross Street Delay for each TSP algorithm & Congestion Level."""
     os.makedirs(output_dir, exist_ok=True)
     plt.style.use(
         "seaborn-v0_8-whitegrid" if "seaborn-v0_8-whitegrid" in plt.style.available else "default"
@@ -526,14 +569,8 @@ def plot_bus_vs_cross_street_passenger_delay_scatter(df, avg_bus_passengers=AVG_
     fig, ax = plt.subplots(figsize=(9, 6))
 
     plotted_df = df[df["logic"].isin(STRATEGIES.keys())]
-    x_vals = plotted_df["avg_bus_delay"] * avg_bus_passengers
+    x_vals = plotted_df["total_bus_delay"] * avg_bus_passengers
     y_vals = plotted_df["total_cross_street_delay"] * avg_car_passengers
-
-    # min_val = min(x_vals.min(), y_vals.min())
-    # max_val = max(x_vals.max(), y_vals.max())
-    # pad = 0.05 * (max_val - min_val) if max_val > min_val else 0.05 * max(abs(min_val), 1.0)
-    # lower = min_val - pad if min_val < 0 else max(0.0, min_val - pad)
-    # upper = max_val + pad
 
     available_markers = ["o", "s", "^", "D", "v", "<", ">", "p", "*", "X", "P", "h"]
     unique_scales = sorted(df["scale"].unique())
@@ -551,7 +588,7 @@ def plot_bus_vs_cross_street_passenger_delay_scatter(df, avg_bus_passengers=AVG_
             marker = marker_map[scale]
 
             ax.scatter(
-                scale_df["avg_bus_delay"] * avg_bus_passengers,
+                scale_df["total_bus_delay"] * avg_bus_passengers,
                 scale_df["total_cross_street_delay"] * avg_car_passengers,
                 color=color,
                 marker=marker,
@@ -562,23 +599,21 @@ def plot_bus_vs_cross_street_passenger_delay_scatter(df, avg_bus_passengers=AVG_
                 label=f"{strat['label']} ({scale}x Load)",
             )
 
-    # ax.set_xlim(lower, upper)
-    # ax.set_ylim(lower, upper)
-
     ax.set_title(
         "Bus Passenger Delay vs. Total Cross Street Passenger Delay Trade-off",
         fontsize=12,
         fontweight="bold",
     )
-    ax.set_xlabel("Average Bus Passenger Delay (Passenger-seconds)", fontsize=11)
+    ax.set_xlabel("Total Bus Passenger Delay (Passenger-seconds)", fontsize=11)
     ax.set_ylabel("Total Cross Street Passenger Delay (Passenger-seconds)", fontsize=11)
     ax.legend(bbox_to_anchor=(1.04, 1), loc="upper left", frameon=True, fontsize=9)
     plt.tight_layout()
     plt.savefig(os.path.join(output_dir, "bus_vs_cross_street_passenger_delay_scatter.png"), dpi=300)
     plt.close(fig)
 
+
 def plot_bus_vs_cross_street_delay_square_scatter(df, output_dir="results"):
-    """Plots Average Bus Delay vs. Total Cross Street Delay for each TSP algorithm & Congestion Level."""
+    """Plots Total Bus Delay vs. Total Cross Street Delay for each TSP algorithm & Congestion Level."""
     os.makedirs(output_dir, exist_ok=True)
     plt.style.use(
         "seaborn-v0_8-whitegrid" if "seaborn-v0_8-whitegrid" in plt.style.available else "default"
@@ -586,7 +621,7 @@ def plot_bus_vs_cross_street_delay_square_scatter(df, output_dir="results"):
     fig, ax = plt.subplots(figsize=(9, 6))
 
     plotted_df = df[df["logic"].isin(STRATEGIES.keys())]
-    x_vals = plotted_df["avg_bus_delay"]
+    x_vals = plotted_df["total_bus_delay"]
     y_vals = plotted_df["total_cross_street_delay"]
 
     min_val = min(x_vals.min(), y_vals.min())
@@ -611,7 +646,7 @@ def plot_bus_vs_cross_street_delay_square_scatter(df, output_dir="results"):
             marker = marker_map[scale]
 
             ax.scatter(
-                scale_df["avg_bus_delay"],
+                scale_df["total_bus_delay"],
                 scale_df["total_cross_street_delay"],
                 color=color,
                 marker=marker,
@@ -630,7 +665,7 @@ def plot_bus_vs_cross_street_delay_square_scatter(df, output_dir="results"):
         fontsize=12,
         fontweight="bold",
     )
-    ax.set_xlabel("Average Bus Delay (seconds)", fontsize=11)
+    ax.set_xlabel("Total Bus Delay (seconds)", fontsize=11)
     ax.set_ylabel("Total Cross Street Delay (seconds)", fontsize=11)
     ax.legend(bbox_to_anchor=(1.04, 1), loc="upper left", frameon=True, fontsize=9)
     plt.tight_layout()
@@ -638,9 +673,13 @@ def plot_bus_vs_cross_street_delay_square_scatter(df, output_dir="results"):
     plt.close(fig)
 
 
-
-def plot_bus_vs_cross_street_passenger_delay_square_scatter(df, avg_bus_passengers=AVG_BUS_PASSENGERS, avg_car_passengers=AVG_CAR_PASSENGERS, output_dir="results"):
-    """Plots Average Bus Delay vs. Total Cross Street Delay for each TSP algorithm & Congestion Level."""
+def plot_bus_vs_cross_street_passenger_delay_square_scatter(
+    df,
+    avg_bus_passengers=AVG_BUS_PASSENGERS,
+    avg_car_passengers=AVG_CAR_PASSENGERS,
+    output_dir="results",
+):
+    """Plots Total Bus Delay vs. Total Cross Street Delay for each TSP algorithm & Congestion Level."""
     os.makedirs(output_dir, exist_ok=True)
     plt.style.use(
         "seaborn-v0_8-whitegrid" if "seaborn-v0_8-whitegrid" in plt.style.available else "default"
@@ -648,7 +687,7 @@ def plot_bus_vs_cross_street_passenger_delay_square_scatter(df, avg_bus_passenge
     fig, ax = plt.subplots(figsize=(9, 6))
 
     plotted_df = df[df["logic"].isin(STRATEGIES.keys())]
-    x_vals = plotted_df["avg_bus_delay"] * avg_bus_passengers
+    x_vals = plotted_df["total_bus_delay"] * avg_bus_passengers
     y_vals = plotted_df["total_cross_street_delay"] * avg_car_passengers
 
     min_val = min(x_vals.min(), y_vals.min())
@@ -673,7 +712,7 @@ def plot_bus_vs_cross_street_passenger_delay_square_scatter(df, avg_bus_passenge
             marker = marker_map[scale]
 
             ax.scatter(
-                scale_df["avg_bus_delay"] * avg_bus_passengers,
+                scale_df["total_bus_delay"] * avg_bus_passengers,
                 scale_df["total_cross_street_delay"] * avg_car_passengers,
                 color=color,
                 marker=marker,
@@ -692,11 +731,14 @@ def plot_bus_vs_cross_street_passenger_delay_square_scatter(df, avg_bus_passenge
         fontsize=12,
         fontweight="bold",
     )
-    ax.set_xlabel("Average Bus Passenger Delay (Passenger-seconds)", fontsize=11)
+    ax.set_xlabel("Total Bus Passenger Delay (Passenger-seconds)", fontsize=11)
     ax.set_ylabel("Total Cross Street Passenger Delay (Passenger-seconds)", fontsize=11)
     ax.legend(bbox_to_anchor=(1.04, 1), loc="upper left", frameon=True, fontsize=9)
     plt.tight_layout()
-    plt.savefig(os.path.join(output_dir, "bus_vs_cross_street_passenger_delay_square_scatter.png"), dpi=300)
+    plt.savefig(
+        os.path.join(output_dir, "bus_vs_cross_street_passenger_delay_square_scatter.png"),
+        dpi=300,
+    )
     plt.close(fig)
 
 
@@ -740,22 +782,22 @@ def plot_monte_carlo_results(df, output_dir="results"):
         sub_df = (
             df[df["logic"] == key]
             .groupby("scale")
-            .agg({"avg_bus_delay": ["mean", "std"]})
+            .agg({"total_bus_delay": ["mean", "std"]})
             .fillna(0)
         )
-        means = sub_df["avg_bus_delay"]["mean"]
-        stds = sub_df["avg_bus_delay"]["std"]
+        means = sub_df["total_bus_delay"]["mean"]
+        stds = sub_df["total_bus_delay"]["std"]
         offset = x + (idx - 1.5) * width
         ax2.bar(offset, means, width, yerr=stds, capsize=3, label=strat["label"])
 
     ax2.set_title(
-        "Bus Time Loss / Delay Across Congestion Levels (Mean ± Std)",
+        "Total Bus Time Loss / Delay Across Congestion Levels (Mean ± Std)",
         fontsize=11,
         fontweight="bold",
     )
     ax2.set_xticks(x)
     ax2.set_xticklabels([f"{s}x Load" for s in scales])
-    ax2.set_ylabel("Bus Time Loss / Delay (s)")
+    ax2.set_ylabel("Total Bus Time Loss / Delay (s)")
     ax2.legend()
     plt.tight_layout()
     plt.savefig(os.path.join(output_dir, "tsp_bus_time_loss.png"), dpi=300)
@@ -861,33 +903,42 @@ if __name__ == "__main__":
     start_time = time.perf_counter()
     warnings.filterwarnings("ignore", category=UserWarning, module="traci")
 
-    df_results, df_trajectories = run_monte_carlo_experiments()
-
-    # df_results = load_results_from_csv()
-
+    if LOAD_FROM_PREV_DATA:
+        df_results = load_results_from_csv()
+        df_trajectories = None
+    else:
+        df_results, df_trajectories = run_monte_carlo_experiments()
 
     output_dir = "results"
+    scatterplot_dir = os.path.join(output_dir, "scatterplots")
+    csv_dir = os.path.join(output_dir, "csv")
+    traj_dir = os.path.join(output_dir, "trajectory")
+
     if os.path.exists(output_dir):
         shutil.rmtree(output_dir)
-    os.makedirs(output_dir, exist_ok=True)
 
-    df_results.to_csv(os.path.join(output_dir, "tsp_monte_carlo_results.csv"), index=False)
+    os.makedirs(output_dir, exist_ok=True)
+    os.makedirs(scatterplot_dir, exist_ok=True)
+    os.makedirs(traj_dir, exist_ok=True)
+    os.makedirs(csv_dir, exist_ok=True)
+
+    df_results.to_csv(os.path.join(csv_dir, "results.csv"), index=False)
+
+    # file is huge, skip saving it
     # df_trajectories.to_csv(os.path.join(output_dir, "tsp_bus_trajectories.csv"), index=False)
 
     df_avg_results = aggregate_results_across_seeds(df_results)
-    df_avg_results.to_csv(os.path.join(output_dir, "tsp_seed_averaged_results.csv"), index=False)
-
-    delay_table = generate_delay_summary_table(df_results)
-    delay_table.to_csv(os.path.join(output_dir, "delay_summary_table.csv"), index=False)
+    df_avg_results.to_csv(os.path.join(csv_dir, "tirpinfo_seed_averaged_results.csv"), index=False)
 
     plot_monte_carlo_results(df_results, output_dir=output_dir)
-    plot_trajectory(df_trajectories, output_dir=output_dir)
-    plot_bus_vs_cross_street_delay_scatter(df_results, output_dir=output_dir)
-    plot_bus_vs_cross_street_passenger_delay_scatter(df_results, output_dir=output_dir)
-    plot_bus_vs_cross_street_delay_square_scatter(df_results, output_dir=output_dir)
-    plot_bus_vs_cross_street_passenger_delay_square_scatter(df_results, output_dir=output_dir)
-    
-    
+
+    if df_trajectories is not None:
+        plot_trajectory(df_trajectories, output_dir=traj_dir)
+
+    plot_bus_vs_cross_street_delay_scatter(df_results, output_dir=scatterplot_dir)
+    plot_bus_vs_cross_street_passenger_delay_scatter(df_results, output_dir=scatterplot_dir)
+    plot_bus_vs_cross_street_delay_square_scatter(df_results, output_dir=scatterplot_dir)
+    plot_bus_vs_cross_street_passenger_delay_square_scatter(df_results, output_dir=scatterplot_dir)
 
     elapsed_seconds = round(time.perf_counter() - start_time)
     formatted_time = str(timedelta(seconds=elapsed_seconds))

@@ -8,27 +8,18 @@
     <input>
         <net-file value="osm_cr_tl.net.xml"/>
         <route-files value="trips_turning_probe.xml"/>
-        <additional-files value="vtypes.xml, 
+        <additional-files value="detectors_v5_with_tl.add.xml,
+                                vtypes.xml, 
                                 gtfs_pt_stops.add.xml, 
                                 gtfs_pt_vehicles.add_shifted.xml"/>
     </input>
     <time>
         <step-length value="1"/>
-        <!-- <begin value="18847"/> -->
     </time>
-
-    <output>
-        <!-- <fcd-output value="trajectories.xml"/>
-        <fcd-output.attributes value="speed,acceleration,slope,emission"/>
-        <emission-output value="emissions.xml"/> -->
-        <!-- <summary-output value="summary.xml"/>
-        <statistic-output value="stats.xml"/> -->
-    </output>
 
 
     <processing>
         <ignore-route-errors value="true"/>
-        <time-to-teleport value="-1" />
     </processing>
 
     <routing>

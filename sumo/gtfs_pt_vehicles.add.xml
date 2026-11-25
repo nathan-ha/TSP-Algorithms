@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
-<!-- generated on 2026-11-22 20:34:24.900231 by Eclipse SUMO gtfs2pt.py v1_28_0+0000-daf91b55789
+<!-- generated on 2026-11-24 16:31:30.721256 by Eclipse SUMO gtfs2pt.py v1.28.0
 <configuration>
     <gtfs value="rta_gtfs.zip"/>
     <date value="20261115"/>
@@ -13,112 +13,176 @@
 -->
 
 <routes xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://sumo.dlr.de/xsd/routes_file.xsd">
-    <route id="1075010" edges="610355621#0 7245118 836240878 610627063 474689215 1454054286 626091618 1366181508 626091622#0 652562907#0 626091624#0 626091617#0 650708094 -474689218 -474689216 -474689217 -626283217">
+    <route id="1075010" edges="610355621#0 7245118 836240878 610627063 474689215 1454054286 626091618 1366181508 626091622#0 652562907#0 626091624#0 626091617#0 650708094 -474689218 -474689216 -474689217 -626283217 626093615#0 626093615#1 626284343#0 475159102">
         <stop busStop="1075010.0" duration="10" until="0"/> <!-- UCR at Bannockburn Village -->
         <stop busStop="1075010.1" duration="10" until="174"/> <!-- University Ave. + University Village -->
         <stop busStop="1075010.2" duration="10" until="286"/> <!-- University + Cranford -->
+        <stop busStop="1075010.3" duration="10" until="374"/> <!-- University + Chicago -->
     </route>
     <route id="1087010" edges="610355621#0">
         <stop busStop="1075010.0" duration="10" until="0"/> <!-- UCR at Bannockburn Village -->
     </route>
-    <route id="1167010" edges="474689216 474689218 626091626 626112463 626112459 626091619#0 626800306#0 648975490#0 1351950250#0 647947602#0 62207017#0 610355621#0">
-        <stop busStop="1167010.0" duration="10" until="0"/> <!-- University + Cranford -->
-        <stop busStop="1167010.1" duration="10" until="68"/> <!-- Iowa + University -->
-        <stop busStop="1167010.2" duration="10" until="97"/> <!-- Iowa + Linden (University Village Tower) -->
-        <stop busStop="1075010.0" duration="10" until="392"/> <!-- UCR at Bannockburn Village -->
+    <route id="1167010" edges="474688711 626282455 654487789 626283217 474689217 474689216 474689218 626091626 626112463 626112459 626091619#0 626800306#0 648975490#0 1351950250#0 647947602#0 62207017#0 610355621#0">
+        <stop busStop="1167010.7" duration="10" until="0"/> <!-- University + Chicago -->
+        <stop busStop="1167010.8" duration="10" until="85"/> <!-- University + Cranford -->
+        <stop busStop="1167010.9" duration="10" until="153"/> <!-- Iowa + University -->
+        <stop busStop="1167010.10" duration="10" until="182"/> <!-- Iowa + Linden (University Village Tower) -->
+        <stop busStop="1075010.0" duration="10" until="477"/> <!-- UCR at Bannockburn Village -->
     </route>
-    <route id="2049010" edges="474689216 474689218 626091626 626112463 626112459 626091619#0 626800306#0 648975490#0 1351950250#0 647947602#0 62207017#0 610355621#0">
-        <stop busStop="1167010.0" duration="10" until="0"/> <!-- University + Cranford -->
-        <stop busStop="1167010.1" duration="10" until="63"/> <!-- Iowa + University -->
-        <stop busStop="1167010.2" duration="10" until="90"/> <!-- Iowa + Linden (University Village Tower) -->
-        <stop busStop="1075010.0" duration="10" until="364"/> <!-- UCR at Bannockburn Village -->
+    <route id="2049010" edges="474688711 626282455 654487789 626283217 474689217 474689216 474689218 626091626 626112463 626112459 626091619#0 626800306#0 648975490#0 1351950250#0 647947602#0 62207017#0 610355621#0">
+        <stop busStop="1167010.7" duration="10" until="0"/> <!-- University + Chicago -->
+        <stop busStop="1167010.8" duration="10" until="79"/> <!-- University + Cranford -->
+        <stop busStop="1167010.9" duration="10" until="142"/> <!-- Iowa + University -->
+        <stop busStop="1167010.10" duration="10" until="169"/> <!-- Iowa + Linden (University Village Tower) -->
+        <stop busStop="1075010.0" duration="10" until="443"/> <!-- UCR at Bannockburn Village -->
     </route>
-    <route id="374010" edges="610355621#0 7245118 836240878 610627063 474689215 1454054286 626091618 1366181508 626091622#0 652562907#0 626091624#0 626091617#0 650708094 -474689218 -474689216 -474689217 -626283217">
+    <route id="374010" edges="610355621#0 7245118 836240878 610627063 474689215 1454054286 626091618 1366181508 626091622#0 652562907#0 626091624#0 626091617#0 650708094 -474689218 -474689216 -474689217 -626283217 626093615#0 626093615#1 626284343#0 475159102">
         <stop busStop="1075010.0" duration="10" until="0"/> <!-- UCR at Bannockburn Village -->
         <stop busStop="1075010.1" duration="10" until="163"/> <!-- University Ave. + University Village -->
         <stop busStop="1075010.2" duration="10" until="268"/> <!-- University + Cranford -->
+        <stop busStop="1075010.3" duration="10" until="350"/> <!-- University + Chicago -->
     </route>
-    <route id="814010" edges="474689216 474689218 626091626 626112463 626112459 626091619#0 626800306#0 648975490#0 1351950250#0 647947602#0 62207017#0 610355621#0">
-        <stop busStop="1167010.0" duration="10" until="0"/> <!-- University + Cranford -->
-        <stop busStop="1167010.1" duration="10" until="78"/> <!-- Iowa + University -->
-        <stop busStop="1167010.2" duration="10" until="110"/> <!-- Iowa + Linden (University Village Tower) -->
-        <stop busStop="1075010.0" duration="10" until="448"/> <!-- UCR at Bannockburn Village -->
+    <route id="394010" edges="610355621#0 7245118 836240878 610627063 474689215 1454054286 626091618 1366181508 626091622#0 652562907#0 626091624#0 626091617#0 650708094 -474689218 -474689216 -474689217 -626283217 626093615#0 626093615#1 626284343#0 475159102">
+        <stop busStop="1075010.0" duration="10" until="0"/> <!-- UCR at Bannockburn Village -->
+        <stop busStop="1075010.1" duration="10" until="174"/> <!-- University Ave. + University Village -->
+        <stop busStop="1075010.2" duration="10" until="286"/> <!-- University + Cranford -->
+        <stop busStop="1075010.3" duration="10" until="374"/> <!-- University + Chicago -->
     </route>
-    <route id="1184010" edges="475159095#0 475159096 475159103#0 474688712">
-        <stop busStop="1184010.0" duration="10" until="0"/> <!-- Chicago + 12th -->
-        <stop busStop="1184010.1" duration="10" until="62"/> <!-- Chicago + University -->
+    <route id="814010" edges="474688711 626282455 654487789 626283217 474689217 474689216 474689218 626091626 626112463 626112459 626091619#0 626800306#0 648975490#0 1351950250#0 647947602#0 62207017#0 610355621#0">
+        <stop busStop="1167010.7" duration="10" until="0"/> <!-- University + Chicago -->
+        <stop busStop="1167010.8" duration="10" until="97"/> <!-- University + Cranford -->
+        <stop busStop="1167010.9" duration="10" until="175"/> <!-- Iowa + University -->
+        <stop busStop="1167010.10" duration="10" until="207"/> <!-- Iowa + Linden (University Village Tower) -->
+        <stop busStop="1075010.0" duration="10" until="545"/> <!-- UCR at Bannockburn Village -->
     </route>
-    <route id="1701010" edges="475159095#0 475159096 475159103#0 474688712">
-        <stop busStop="1184010.0" duration="10" until="0"/> <!-- Chicago + 12th -->
-        <stop busStop="1184010.1" duration="10" until="50"/> <!-- Chicago + University -->
+    <route id="1184010" edges="475159095#0 475159096 475159103#0 474688712 -474688713">
+        <stop busStop="1184010.6" duration="10" until="0"/> <!-- Chicago + 12th -->
+        <stop busStop="1184010.7" duration="10" until="62"/> <!-- Chicago + University -->
+        <stop busStop="1184010.8" duration="10" until="133"/> <!-- Chicago + Linden -->
     </route>
-    <route id="1234010" edges="1351950253 973970332#0 1352296463 1351943712#0 626091617#0 650708094 -474689218 -474689216 -474689217 -626283217">
-        <stop busStop="1234010.0" duration="10" until="0"/> <!-- Iowa + Linden -->
-        <stop busStop="1234010.1" duration="10" until="35"/> <!-- Iowa + University Village -->
+    <route id="1701010" edges="475159095#0 475159096 475159103#0 474688712 -474688713">
+        <stop busStop="1184010.6" duration="10" until="0"/> <!-- Chicago + 12th -->
+        <stop busStop="1184010.7" duration="10" until="50"/> <!-- Chicago + University -->
+        <stop busStop="1184010.8" duration="10" until="121"/> <!-- Chicago + Linden -->
+    </route>
+    <route id="1933010" edges="475159095#0 475159096 475159103#0 474688712 -474688713">
+        <stop busStop="1184010.6" duration="10" until="0"/> <!-- Chicago + 12th -->
+        <stop busStop="1184010.7" duration="10" until="50"/> <!-- Chicago + University -->
+        <stop busStop="1184010.8" duration="10" until="109"/> <!-- Chicago + Linden -->
+    </route>
+    <route id="256010" edges="474688713 474688711 475159102 475159101#0 475159104 125135481">
+        <stop busStop="256010.1" duration="10" until="0"/> <!-- Chicago + Linden -->
+        <stop busStop="256010.2" duration="10" until="110"/> <!-- Chicago + University -->
+        <stop busStop="256010.3" duration="10" until="158"/> <!-- Chicago + 12th -->
+    </route>
+    <route id="465010" edges="474688713 474688711 475159102 475159101#0 475159104 125135481">
+        <stop busStop="256010.1" duration="10" until="0"/> <!-- Chicago + Linden -->
+        <stop busStop="256010.2" duration="10" until="110"/> <!-- Chicago + University -->
+        <stop busStop="256010.3" duration="10" until="154"/> <!-- Chicago + 12th -->
+    </route>
+    <route id="574010" edges="474688713 474688711 475159102 475159101#0 475159104 125135481">
+        <stop busStop="256010.1" duration="10" until="0"/> <!-- Chicago + Linden -->
+        <stop busStop="256010.2" duration="10" until="94"/> <!-- Chicago + University -->
+        <stop busStop="256010.3" duration="10" until="135"/> <!-- Chicago + 12th -->
+    </route>
+    <route id="701010" edges="474688713 474688711 475159102 475159101#0 475159104 125135481">
+        <stop busStop="256010.1" duration="10" until="0"/> <!-- Chicago + Linden -->
+        <stop busStop="256010.2" duration="10" until="110"/> <!-- Chicago + University -->
+        <stop busStop="256010.3" duration="10" until="166"/> <!-- Chicago + 12th -->
+    </route>
+    <route id="1234010" edges="1351950253 973970332#0 1352296463 1351943712#0 626091617#0 650708094 -474689218 -474689216 -474689217 -626283217 626093615#0 626093615#1 626284343#0 475159102">
+        <stop busStop="1234010.1" duration="10" until="0"/> <!-- Iowa + Linden -->
+        <stop busStop="1234010.2" duration="10" until="35"/> <!-- Iowa + University Village -->
         <stop busStop="1075010.2" duration="10" until="155"/> <!-- University + Cranford -->
+        <stop busStop="1075010.3" duration="10" until="245"/> <!-- University + Chicago -->
     </route>
-    <route id="1346010" edges="474689216 474689218 626091626 626112463 626112459 626091619#0 626800306#0 648975490#0 1351950250#0">
-        <stop busStop="1167010.0" duration="10" until="0"/> <!-- University + Cranford -->
-        <stop busStop="1167010.1" duration="10" until="79"/> <!-- Iowa + University -->
-        <stop busStop="1167010.2" duration="10" until="112"/> <!-- Iowa + Linden (University Village Tower) -->
+    <route id="1346010" edges="474688711 626282455 654487789 626283217 474689217 474689216 474689218 626091626 626112463 626112459 626091619#0 626800306#0 648975490#0 1351950250#0">
+        <stop busStop="1167010.7" duration="10" until="0"/> <!-- University + Chicago -->
+        <stop busStop="1167010.8" duration="10" until="98"/> <!-- University + Cranford -->
+        <stop busStop="1167010.9" duration="10" until="177"/> <!-- Iowa + University -->
+        <stop busStop="1167010.10" duration="10" until="210"/> <!-- Iowa + Linden (University Village Tower) -->
     </route>
-    <route id="57010" edges="474689216 474689218 626091626 626112463 626112459 626091619#0 626800306#0 648975490#0 1351950250#0">
-        <stop busStop="1167010.0" duration="10" until="0"/> <!-- University + Cranford -->
-        <stop busStop="1167010.1" duration="10" until="96"/> <!-- Iowa + University -->
-        <stop busStop="1167010.2" duration="10" until="135"/> <!-- Iowa + Linden (University Village Tower) -->
+    <route id="57010" edges="474688711 626282455 654487789 626283217 474689217 474689216 474689218 626091626 626112463 626112459 626091619#0 626800306#0 648975490#0 1351950250#0">
+        <stop busStop="1167010.7" duration="10" until="0"/> <!-- University + Chicago -->
+        <stop busStop="1167010.8" duration="10" until="118"/> <!-- University + Cranford -->
+        <stop busStop="1167010.9" duration="10" until="214"/> <!-- Iowa + University -->
+        <stop busStop="1167010.10" duration="10" until="253"/> <!-- Iowa + Linden (University Village Tower) -->
     </route>
-    <route id="717010" edges="1351950253 973970332#0 1352296463 1351943712#0 626091617#0 650708094 -474689218 -474689216 -474689217 -626283217">
-        <stop busStop="1234010.0" duration="10" until="0"/> <!-- Iowa + Linden -->
-        <stop busStop="1234010.1" duration="10" until="38"/> <!-- Iowa + University Village -->
+    <route id="717010" edges="1351950253 973970332#0 1352296463 1351943712#0 626091617#0 650708094 -474689218 -474689216 -474689217 -626283217 626093615#0 626093615#1 626284343#0 475159102">
+        <stop busStop="1234010.1" duration="10" until="0"/> <!-- Iowa + Linden -->
+        <stop busStop="1234010.2" duration="10" until="38"/> <!-- Iowa + University Village -->
         <stop busStop="1075010.2" duration="10" until="164"/> <!-- University + Cranford -->
+        <stop busStop="1075010.3" duration="10" until="260"/> <!-- University + Chicago -->
     </route>
-    <route id="787010" edges="474689216 474689218 626091626 626112463 626112459 626091619#0 626800306#0 648975490#0 1351950250#0">
-        <stop busStop="1167010.0" duration="10" until="0"/> <!-- University + Cranford -->
-        <stop busStop="1167010.1" duration="10" until="101"/> <!-- Iowa + University -->
-        <stop busStop="1167010.2" duration="10" until="142"/> <!-- Iowa + Linden (University Village Tower) -->
+    <route id="787010" edges="474688711 626282455 654487789 626283217 474689217 474689216 474689218 626091626 626112463 626112459 626091619#0 626800306#0 648975490#0 1351950250#0">
+        <stop busStop="1167010.7" duration="10" until="0"/> <!-- University + Chicago -->
+        <stop busStop="1167010.8" duration="10" until="125"/> <!-- University + Cranford -->
+        <stop busStop="1167010.9" duration="10" until="226"/> <!-- Iowa + University -->
+        <stop busStop="1167010.10" duration="10" until="267"/> <!-- Iowa + Linden (University Village Tower) -->
     </route>
     <route id="1362010" edges="106624244 -1389982145 106624231 610627063 474689215 1454054286 626091618 1366181508 626091622#0 652562907#0 626091624#0 626800306#0 648975490#0 1351950250#0 647947602#0 62207017#0 610355621#0">
-        <stop busStop="1362010.0" duration="10" until="0"/> <!-- Kim Wilcox Dr  + Canyon Crest -->
+        <stop busStop="1362010.1" duration="10" until="0"/> <!-- Kim Wilcox Dr  + Canyon Crest -->
         <stop busStop="1075010.1" duration="10" until="137"/> <!-- University Ave. + University Village -->
-        <stop busStop="1167010.1" duration="10" until="195"/> <!-- Iowa + University -->
-        <stop busStop="1167010.2" duration="10" until="259"/> <!-- Iowa + Linden (University Village Tower) -->
+        <stop busStop="1167010.9" duration="10" until="195"/> <!-- Iowa + University -->
+        <stop busStop="1167010.10" duration="10" until="259"/> <!-- Iowa + Linden (University Village Tower) -->
         <stop busStop="1075010.0" duration="10" until="617"/> <!-- UCR at Bannockburn Village -->
     </route>
     <route id="1434010" edges="610355621#0 7245118 836240878 7033052 106624244">
         <stop busStop="1075010.0" duration="10" until="0"/> <!-- UCR at Bannockburn Village -->
         <stop busStop="1434010.1" duration="10" until="54"/> <!-- Kim Wilcox Dr + University -->
-        <stop busStop="1362010.0" duration="10" until="135"/> <!-- Kim Wilcox Dr at Lot #4 -->
+        <stop busStop="1362010.1" duration="10" until="135"/> <!-- Kim Wilcox Dr at Lot #4 -->
     </route>
     <route id="2072010" edges="610355621#0 7245118 836240878 7033052 106624244">
         <stop busStop="1075010.0" duration="10" until="0"/> <!-- UCR at Bannockburn Village -->
         <stop busStop="1434010.1" duration="10" until="51"/> <!-- Kim Wilcox Dr + University -->
-        <stop busStop="1362010.0" duration="10" until="126"/> <!-- Kim Wilcox Dr at Lot #4 -->
+        <stop busStop="1362010.1" duration="10" until="126"/> <!-- Kim Wilcox Dr at Lot #4 -->
     </route>
     <route id="254010" edges="610355621#0 7245118 836240878 7033052 106624244">
         <stop busStop="1075010.0" duration="10" until="0"/> <!-- UCR at Bannockburn Village -->
         <stop busStop="1434010.1" duration="10" until="47"/> <!-- Kim Wilcox Dr + University -->
-        <stop busStop="1362010.0" duration="10" until="117"/> <!-- Kim Wilcox Dr at Lot #4 -->
+        <stop busStop="1362010.1" duration="10" until="117"/> <!-- Kim Wilcox Dr at Lot #4 -->
     </route>
     <route id="302010" edges="106624244 -1389982145 106624231 610627063 474689215 1454054286 626091618 1366181508 626091622#0 652562907#0 626091624#0 626800306#0 648975490#0 1351950250#0 647947602#0 62207017#0 610355621#0">
-        <stop busStop="1362010.0" duration="10" until="0"/> <!-- Kim Wilcox Dr  + Canyon Crest -->
+        <stop busStop="1362010.1" duration="10" until="0"/> <!-- Kim Wilcox Dr  + Canyon Crest -->
         <stop busStop="1075010.1" duration="10" until="122"/> <!-- University Ave. + University Village -->
-        <stop busStop="1167010.1" duration="10" until="180"/> <!-- Iowa + University -->
-        <stop busStop="1167010.2" duration="10" until="244"/> <!-- Iowa + Linden (University Village Tower) -->
+        <stop busStop="1167010.9" duration="10" until="180"/> <!-- Iowa + University -->
+        <stop busStop="1167010.10" duration="10" until="244"/> <!-- Iowa + Linden (University Village Tower) -->
         <stop busStop="1075010.0" duration="10" until="602"/> <!-- UCR at Bannockburn Village -->
     </route>
     <route id="456010" edges="106624244">
-        <stop busStop="1362010.0" duration="10" until="0"/> <!-- Kim Wilcox Dr  + Canyon Crest -->
+        <stop busStop="1362010.1" duration="10" until="0"/> <!-- Kim Wilcox Dr  + Canyon Crest -->
     </route>
-    <route id="1049010" edges="475159095#0">
-        <stop busStop="1184010.0" duration="10" until="0"/> <!-- Chicago + 12th -->
+    <route id="1049010" edges="475159095#0 475159096 475159103#0 475159102">
+        <stop busStop="1184010.6" duration="10" until="0"/> <!-- Chicago + 12th -->
+        <stop busStop="1075010.3" duration="10" until="66"/> <!-- University + Chicago -->
     </route>
-    <vehicle id="210010.0" route="1701010" type="bus" depart="26340" line="13#1">
-        <param key="gtfs.route_name" value="13"/>
-        <param key="gtfs.trip_headsign" value="East to Hunter Park"/>
+    <route id="1869010" edges="475159102 475159101#0 475159104 125135481">
+        <stop busStop="256010.2" duration="10" until="0"/> <!-- Chicago + University -->
+        <stop busStop="256010.3" duration="10" until="67"/> <!-- Chicago + 12th -->
+    </route>
+    <route id="2017010" edges="475159102 475159101#0 475159104 125135481">
+        <stop busStop="256010.2" duration="10" until="0"/> <!-- Chicago + University -->
+        <stop busStop="256010.3" duration="10" until="72"/> <!-- Chicago + 12th -->
+    </route>
+    <vehicle id="918010.0" route="1869010" type="bus" depart="25903" line="22#1">
+        <param key="gtfs.route_name" value="22"/>
+        <param key="gtfs.trip_headsign" value="South to Perris Station Transit Ctr"/>
     </vehicle>
-    <vehicle id="2049010.0" route="2049010" type="bus" depart="26386" line="1#3">
+    <vehicle id="574010.0" route="574010" type="bus" depart="25996" line="13#5">
+        <param key="gtfs.route_name" value="13"/>
+        <param key="gtfs.trip_headsign" value="West to Galleria at Tyler Mall"/>
+    </vehicle>
+    <vehicle id="1049010.0" route="1049010" type="bus" depart="26270" line="22">
+        <param key="gtfs.route_name" value="22"/>
+        <param key="gtfs.trip_headsign" value="North to Riverside Vine St Hub"/>
+    </vehicle>
+    <vehicle id="2049010.0" route="2049010" type="bus" depart="26307" line="1#3">
         <param key="gtfs.route_name" value="1"/>
         <param key="gtfs.trip_headsign" value="East to UCR via Riverside Vine St Hub"/>
+    </vehicle>
+    <vehicle id="210010.0" route="1933010" type="bus" depart="26340" line="13#2">
+        <param key="gtfs.route_name" value="13"/>
+        <param key="gtfs.trip_headsign" value="East to Hunter Park"/>
     </vehicle>
     <vehicle id="946010.0" route="374010" type="bus" depart="26390" line="1#4">
         <param key="gtfs.route_name" value="1"/>
@@ -136,13 +200,21 @@
         <param key="gtfs.route_name" value="1"/>
         <param key="gtfs.trip_headsign" value="West to Corona Smith &amp; 6th via Riverside Vine St H"/>
     </vehicle>
-    <vehicle id="1397010.0" route="1167010" type="bus" depart="28878" line="1#2">
+    <vehicle id="559010.0" route="1869010" type="bus" depart="28603" line="22#1">
+        <param key="gtfs.route_name" value="22"/>
+        <param key="gtfs.trip_headsign" value="South to Perris Station Transit Ctr"/>
+    </vehicle>
+    <vehicle id="1397010.0" route="1167010" type="bus" depart="28793" line="1#2">
         <param key="gtfs.route_name" value="1"/>
         <param key="gtfs.trip_headsign" value="East to UCR via Riverside Vine St Hub"/>
     </vehicle>
-    <vehicle id="1346010.0" route="1346010" type="bus" depart="29236" line="14#1">
+    <vehicle id="1346010.0" route="1346010" type="bus" depart="29138" line="14#1">
         <param key="gtfs.route_name" value="14"/>
         <param key="gtfs.trip_headsign" value="East to Loma Linda VA Hospital"/>
+    </vehicle>
+    <vehicle id="465010.0" route="465010" type="bus" depart="29340" line="13#4">
+        <param key="gtfs.route_name" value="13"/>
+        <param key="gtfs.trip_headsign" value="West to Galleria at Tyler Mall"/>
     </vehicle>
     <vehicle id="254010.0" route="254010" type="bus" depart="29690" line="16#3">
         <param key="gtfs.route_name" value="16"/>
@@ -160,11 +232,15 @@
         <param key="gtfs.route_name" value="16"/>
         <param key="gtfs.trip_headsign" value="West to UC Riverside"/>
     </vehicle>
-    <vehicle id="1933010.0" route="1701010" type="bus" depart="30480" line="13#1">
+    <vehicle id="669010.0" route="1049010" type="bus" depart="30470" line="22">
+        <param key="gtfs.route_name" value="22"/>
+        <param key="gtfs.trip_headsign" value="North to Riverside Vine St Hub"/>
+    </vehicle>
+    <vehicle id="1933010.0" route="1933010" type="bus" depart="30480" line="13#2">
         <param key="gtfs.route_name" value="13"/>
         <param key="gtfs.trip_headsign" value="East to Hunter Park"/>
     </vehicle>
-    <vehicle id="1830010.0" route="1167010" type="bus" depart="31338" line="1#2">
+    <vehicle id="1830010.0" route="1167010" type="bus" depart="31253" line="1#2">
         <param key="gtfs.route_name" value="1"/>
         <param key="gtfs.trip_headsign" value="East to UCR via Riverside Vine St Hub"/>
     </vehicle>
@@ -176,21 +252,33 @@
         <param key="gtfs.route_name" value="16"/>
         <param key="gtfs.trip_headsign" value="East to Moreno Valley Mall"/>
     </vehicle>
+    <vehicle id="256010.0" route="256010" type="bus" depart="32580" line="13#3">
+        <param key="gtfs.route_name" value="13"/>
+        <param key="gtfs.trip_headsign" value="West to Galleria at Tyler Mall"/>
+    </vehicle>
     <vehicle id="253010.0" route="1362010" type="bus" depart="32613" line="16">
         <param key="gtfs.route_name" value="16"/>
         <param key="gtfs.trip_headsign" value="West to UC Riverside"/>
     </vehicle>
-    <vehicle id="57010.0" route="57010" type="bus" depart="32733" line="14#2">
+    <vehicle id="57010.0" route="57010" type="bus" depart="32615" line="14#2">
         <param key="gtfs.route_name" value="14"/>
         <param key="gtfs.trip_headsign" value="East to Loma Linda VA Hospital"/>
+    </vehicle>
+    <vehicle id="1869010.0" route="1869010" type="bus" depart="32803" line="22#1">
+        <param key="gtfs.route_name" value="22"/>
+        <param key="gtfs.trip_headsign" value="South to Perris Station Transit Ctr"/>
     </vehicle>
     <vehicle id="1314010.0" route="1075010" type="bus" depart="32810" line="1">
         <param key="gtfs.route_name" value="1"/>
         <param key="gtfs.trip_headsign" value="West to Corona Smith &amp; 6th via Riverside Vine St H"/>
     </vehicle>
-    <vehicle id="1827010.0" route="1167010" type="bus" depart="33138" line="1#2">
+    <vehicle id="1827010.0" route="1167010" type="bus" depart="33053" line="1#2">
         <param key="gtfs.route_name" value="1"/>
         <param key="gtfs.trip_headsign" value="East to UCR via Riverside Vine St Hub"/>
+    </vehicle>
+    <vehicle id="379010.0" route="1049010" type="bus" depart="33470" line="22">
+        <param key="gtfs.route_name" value="22"/>
+        <param key="gtfs.trip_headsign" value="North to Riverside Vine St Hub"/>
     </vehicle>
     <vehicle id="1244010.0" route="1234010" type="bus" depart="33768" line="14">
         <param key="gtfs.route_name" value="14"/>
@@ -212,7 +300,7 @@
         <param key="gtfs.route_name" value="1"/>
         <param key="gtfs.trip_headsign" value="West to Corona Smith &amp; 6th via Riverside Vine St H"/>
     </vehicle>
-    <vehicle id="1302010.0" route="1167010" type="bus" depart="35058" line="1#2">
+    <vehicle id="1302010.0" route="1167010" type="bus" depart="34973" line="1#2">
         <param key="gtfs.route_name" value="1"/>
         <param key="gtfs.trip_headsign" value="East to UCR via Riverside Vine St Hub"/>
     </vehicle>
@@ -228,13 +316,25 @@
         <param key="gtfs.route_name" value="1"/>
         <param key="gtfs.trip_headsign" value="West to Corona Smith &amp; 6th via Riverside Vine St H"/>
     </vehicle>
-    <vehicle id="1167010.0" route="1167010" type="bus" depart="36378" line="1#2">
+    <vehicle id="2017010.0" route="2017010" type="bus" depart="36158" line="22#2">
+        <param key="gtfs.route_name" value="22"/>
+        <param key="gtfs.trip_headsign" value="South to Perris Station Transit Ctr"/>
+    </vehicle>
+    <vehicle id="1111010.0" route="1049010" type="bus" depart="36230" line="22">
+        <param key="gtfs.route_name" value="22"/>
+        <param key="gtfs.trip_headsign" value="North to Riverside Vine St Hub"/>
+    </vehicle>
+    <vehicle id="1167010.0" route="1167010" type="bus" depart="36293" line="1#2">
         <param key="gtfs.route_name" value="1"/>
         <param key="gtfs.trip_headsign" value="East to UCR via Riverside Vine St Hub"/>
     </vehicle>
-    <vehicle id="787010.0" route="787010" type="bus" depart="36499" line="14#4">
+    <vehicle id="787010.0" route="787010" type="bus" depart="36374" line="14#4">
         <param key="gtfs.route_name" value="14"/>
         <param key="gtfs.trip_headsign" value="East to Loma Linda VA Hospital"/>
+    </vehicle>
+    <vehicle id="701010.0" route="701010" type="bus" depart="36480" line="13#6">
+        <param key="gtfs.route_name" value="13"/>
+        <param key="gtfs.trip_headsign" value="West to Galleria at Tyler Mall"/>
     </vehicle>
     <vehicle id="1719010.0" route="1434010" type="bus" depart="36650" line="16#1">
         <param key="gtfs.route_name" value="16"/>
@@ -264,19 +364,19 @@
         <param key="gtfs.route_name" value="13"/>
         <param key="gtfs.trip_headsign" value="East to Hunter Park"/>
     </vehicle>
+    <vehicle id="814010.0" route="814010" type="bus" depart="38385" line="1#7">
+        <param key="gtfs.route_name" value="1"/>
+        <param key="gtfs.trip_headsign" value="East to UCR via Riverside Vine St Hub"/>
+    </vehicle>
     <vehicle id="2130010.0" route="1434010" type="bus" depart="38390" line="16#1">
         <param key="gtfs.route_name" value="16"/>
         <param key="gtfs.trip_headsign" value="East to Moreno Valley Mall"/>
-    </vehicle>
-    <vehicle id="814010.0" route="814010" type="bus" depart="38482" line="1#5">
-        <param key="gtfs.route_name" value="1"/>
-        <param key="gtfs.trip_headsign" value="East to UCR via Riverside Vine St Hub"/>
     </vehicle>
     <vehicle id="1885010.0" route="1362010" type="bus" depart="38673" line="16">
         <param key="gtfs.route_name" value="16"/>
         <param key="gtfs.trip_headsign" value="West to UC Riverside"/>
     </vehicle>
-    <vehicle id="394010.0" route="1075010" type="bus" depart="38870" line="1">
+    <vehicle id="394010.0" route="394010" type="bus" depart="38870" line="1#5">
         <param key="gtfs.route_name" value="1"/>
         <param key="gtfs.trip_headsign" value="West to Corona Smith &amp; 6th via Riverside Vine St H"/>
     </vehicle>

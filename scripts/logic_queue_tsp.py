@@ -1,4 +1,4 @@
-import traci
+import libsumo as traci
 
 
 class QueueTSP:

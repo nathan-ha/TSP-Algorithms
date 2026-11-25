@@ -1,28 +1,26 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
-<!-- generated on 2026-11-22 20:34:24.888720 by Eclipse SUMO gtfs2pt.py v1_28_0+0000-daf91b55789
-<configuration>
-    <gtfs value="rta_gtfs.zip"/>
-    <date value="20261115"/>
-    <modes value="bus"/>
-    <begin value="25200.0"/>
-    <end value="39600.0"/>
-    <network value="C:\Users\n\repos\sumo tsp project\sumo\osm_cr_tl.net.xml"/>
-    <sort value="True"/>
-</configuration>
+<!-- generated on 2026-11-24T17:05:29.754555-08:00 by Eclipse SUMO netedit 1.28.0
 -->
 
 <additional xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://sumo.dlr.de/xsd/additional_file.xsd">
-    <busStop id="1075010.0" lane="610355621#0_0" startPos="197.33" endPos="210.33" friendlyPos="true" name="UCR at Bannockburn Village"/>
-    <busStop id="1075010.1" lane="652562907#0_0" startPos="33.63" endPos="46.63" friendlyPos="true" name="University Ave. + University Village"/>
-    <busStop id="1075010.2" lane="-626283217_0" startPos="0.00" endPos="13.00" friendlyPos="true" name="University + Cranford"/>
-    <busStop id="1167010.0" lane="474689216_0" startPos="21.80" endPos="34.80" friendlyPos="true" name="University + Cranford"/>
-    <busStop id="1167010.1" lane="626800306#0_0" startPos="37.42" endPos="50.42" friendlyPos="true" name="Iowa + University"/>
-    <busStop id="1167010.2" lane="1351950250#0_0" startPos="17.56" endPos="30.56" friendlyPos="true" name="Iowa + Linden (University Village Tower)"/>
-    <busStop id="1184010.0" lane="475159095#0_0" startPos="0.00" endPos="13.00" friendlyPos="true" name="Chicago + 12th"/>
-    <busStop id="1184010.1" lane="474688712_0" startPos="69.56" endPos="82.56" friendlyPos="true" name="Chicago + University"/>
-    <busStop id="1234010.0" lane="1351950253_0" startPos="21.04" endPos="34.04" friendlyPos="true" name="Iowa + Linden"/>
-    <busStop id="1234010.1" lane="1352296463_0" startPos="33.93" endPos="46.93" friendlyPos="true" name="Iowa + University Village"/>
-    <busStop id="1362010.0" lane="106624244_0" startPos="261.07" endPos="274.07" friendlyPos="true" name="Kim Wilcox Dr  + Canyon Crest"/>
-    <busStop id="1434010.1" lane="7033052_0" startPos="20.12" endPos="33.12" friendlyPos="true" name="Kim Wilcox Dr + University"/>
+    <!-- StoppingPlaces -->
+    <busStop id="1075010.0" name="UCR at Bannockburn Village" lane="610355621#0_0" startPos="197.33" endPos="210.33" friendlyPos="1"/>
+    <busStop id="1075010.1" name="University Ave. + University Village" lane="652562907#0_0" startPos="33.63" endPos="46.63" friendlyPos="1"/>
+    <busStop id="1075010.2" name="University + Cranford" lane="-626283217_0" startPos="0.00" endPos="13.00" friendlyPos="1"/>
+    <busStop id="1075010.3" name="University + Chicago" lane="475159102_0" startPos="0.00" endPos="13.00" friendlyPos="1"/>
+    <busStop id="1167010.10" name="Iowa + Linden (University Village Tower)" lane="1351950250#0_0" startPos="17.56" endPos="30.56" friendlyPos="1"/>
+    <busStop id="1167010.7" name="University + Chicago" lane="474688711_0" startPos="89.80" endPos="102.80" friendlyPos="1"/>
+    <busStop id="1167010.8" name="University + Cranford" lane="474689216_0" startPos="21.80" endPos="34.80" friendlyPos="1"/>
+    <busStop id="1167010.9" name="Iowa + University" lane="626800306#0_0" startPos="37.42" endPos="50.42" friendlyPos="1"/>
+    <busStop id="1184010.6" name="Chicago + 12th" lane="475159095#0_0" startPos="0.00" endPos="13.00" friendlyPos="1"/>
+    <busStop id="1184010.7" name="Chicago + University" lane="474688712_0" startPos="69.56" endPos="82.56" friendlyPos="1"/>
+    <busStop id="1184010.8" name="Chicago + Linden" lane="-474688713_0" startPos="222.24" endPos="235.24" friendlyPos="1"/>
+    <busStop id="1234010.1" name="Iowa + Linden" lane="1351950253_0" startPos="21.04" endPos="34.04" friendlyPos="1"/>
+    <busStop id="1234010.2" name="Iowa + University Village" lane="1352296463_0" startPos="33.93" endPos="46.93" friendlyPos="1"/>
+    <busStop id="1362010.1" name="Kim Wilcox Dr  + Canyon Crest" lane="106624244_0" startPos="261.07" endPos="274.07" friendlyPos="1"/>
+    <busStop id="1434010.1" name="Kim Wilcox Dr + University" lane="7033052_0" startPos="20.12" endPos="33.12" friendlyPos="1"/>
+    <busStop id="256010.1" name="Chicago + Linden" lane="474688713_0" startPos="0.00" endPos="13.00" friendlyPos="1"/>
+    <busStop id="256010.2" name="Chicago + University" lane="475159102_0" startPos="25.24" endPos="38.24" friendlyPos="1"/>
+    <busStop id="256010.3" name="Chicago + 12th" lane="125135481_0" startPos="0.00" endPos="13.00" friendlyPos="1"/>
 </additional>

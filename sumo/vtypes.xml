@@ -1,17 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
-<!-- generated on 2026-11-22 20:34:24.849516 by Eclipse SUMO gtfs2pt.py v1_28_0+0000-daf91b55789
-<configuration>
-    <gtfs value="rta_gtfs.zip"/>
-    <date value="20261115"/>
-    <modes value="bus"/>
-    <begin value="25200.0"/>
-    <end value="39600.0"/>
-    <network value="C:\Users\n\repos\sumo tsp project\sumo\osm_cr_tl.net.xml"/>
-    <sort value="True"/>
-</configuration>
+<!-- generated on 2026-11-24T17:05:29.754341-08:00 by Eclipse SUMO netedit 1.28.0
 -->
 
 <additional xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://sumo.dlr.de/xsd/additional_file.xsd">
+    <!-- VTypes -->
     <vType id="bus" vClass="bus"/>
 </additional>
