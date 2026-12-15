@@ -5,7 +5,7 @@ class CloudTSP:
     def __init__(
         self,
         target_tls="GS_cluster_5910933593_9013582988",
-        detection_distance=300.0,
+        detection_distance=500.0,
         min_cross_green=8.0,          # Minimum green time (s) before truncating an opposing phase
         max_extension_per_cycle=15.0, # Hard cap on extra green time (s) per phase
         lead_time=8.0,            # Only truncate opposing phase when bus is <= 8s away

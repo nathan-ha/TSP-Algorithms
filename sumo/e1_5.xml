@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
-<!-- generated on 2026-12-14T21:04:51.439272-08:00 by Eclipse SUMO GUI 1.28.0
+<!-- generated on 2026-12-15T15:07:35.035630-08:00 by Eclipse SUMO GUI 1.28.0
 <sumoConfiguration xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://sumo.dlr.de/xsd/sumoConfiguration.xsd">
 
     <input>
@@ -33,9 +33,3 @@
     </gui_only>
 
 </sumoConfiguration>
--->
-
-<detector xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://sumo.dlr.de/xsd/det_e1_file.xsd">
-    <interval begin="0.00" end="300.00" id="segLoop_224__5" nVehContrib="9" flow="108.00" occupancy="2.04" speed="11.02" harmonicMeanSpeed="7.36" length="5.00" nVehEntered="9"/>
-    <interval begin="300.00" end="541.00" id="segLoop_224__5" nVehContrib="5" flow="74.69" occupancy="0.85" speed="12.46" harmonicMeanSpeed="12.24" length="5.00" nVehEntered="5"/>
-</detector>

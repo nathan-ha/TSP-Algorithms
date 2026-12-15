@@ -6,8 +6,8 @@ class QueueTSP:
         self,
         target_tls="GS_cluster_5910933593_9013582988",
         time_to_clear=3.5,
-        min_green_time=5.0,
-        detection_distance=100.0,
+        min_green_time=7.0,
+        detection_distance=300.0,
         max_tsp_duration=25.0,
     ):
         self.target_tls = target_tls
