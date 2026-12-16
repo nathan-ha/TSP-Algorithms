@@ -41,9 +41,10 @@ STRATEGIES = {
     },
 }
 
+
 def _create_bus_invariant_sumocfg(base_cfg, scale):
     """Creates a temporary .sumocfg where bus vTypes have scale=1/scale so bus count stays 1.0x.
-        We need this because the scale parameter affects bus traffic as well.
+    We need this because the scale parameter affects bus traffic as well.
     """
     if scale == 1.0:
         return base_cfg, []
@@ -99,6 +100,7 @@ def _create_bus_invariant_sumocfg(base_cfg, scale):
     temp_files.append(tmp_cfg_path)
 
     return tmp_cfg_path, temp_files
+
 
 def _get_tls_edge_directions(traci_inst, tls_id):
     """Map each incoming edge ID at tls_id to the compass direction vehicles approach from."""
@@ -220,7 +222,7 @@ def run_monte_carlo_experiments():
                     while traci.simulation.getMinExpectedNumber() > 0:
                         traci.simulationStep()
                         tsp_instance.apply_tsp_logic(traci, step)
-                        print("Step", step, end='\r')
+                        print("Step", step, end="\r")
 
                         approaching_buses = []
                         all_vids = traci.vehicle.getIDList()
@@ -248,7 +250,9 @@ def run_monte_carlo_experiments():
                                                     is_approaching = True
                                                     approaching_buses.append((dist, state, edge))
 
-                                                    allowed_speed = traci.vehicle.getAllowedSpeed(vid)
+                                                    allowed_speed = traci.vehicle.getAllowedSpeed(
+                                                        vid
+                                                    )
                                                     if allowed_speed > 0:
                                                         step_delay = step_length * max(
                                                             0.0, 1.0 - (speed / allowed_speed)
@@ -287,7 +291,9 @@ def run_monte_carlo_experiments():
                                         "speed": speed,
                                         "dist_to_tls": dist_to_target_tls,
                                         "approach_edge": approaching_edge,
-                                        "approach_direction": tls_edge_directions.get(approaching_edge),
+                                        "approach_direction": tls_edge_directions.get(
+                                            approaching_edge
+                                        ),
                                     }
                                 )
 
@@ -367,4 +373,3 @@ def run_monte_carlo_experiments():
                 os.remove(tmp_file)
 
     return pd.DataFrame(results), pd.DataFrame(trajectories)
-

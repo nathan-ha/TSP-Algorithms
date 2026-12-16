@@ -7,15 +7,13 @@ class CloudTSP:
         target_tls="GS_cluster_5910933593_9013582988",
         detection_distance=500.0,
         min_cross_green=8.0,          # Minimum green time (s) before truncating an opposing phase
-        max_extension_per_cycle=15.0, # Hard cap on extra green time (s) per phase
-        lead_time=8.0,            # Only truncate opposing phase when bus is <= 8s away
+        max_extension=15.0, # Hard cap on extra green time (s) per phase
         time_buffer=2.0,
     ):
         self.target_tls = target_tls
         self.detection_distance = detection_distance
         self.min_cross_green = min_cross_green
-        self.max_extension_per_cycle = max_extension_per_cycle
-        self.lead_time = lead_time
+        self.max_extension = max_extension
         self.time_buffer = time_buffer
 
         self.last_observed_phase = {}
@@ -61,15 +59,9 @@ class CloudTSP:
         return 0.0 <= stop_distance < tls_distance
 
     def _estimate_eta(self, traci_inst, veh, distance):
-        """Estimates bus arrival time factoring in lane speed and downstream queue clearance."""
-        lane_id = traci_inst.vehicle.getLaneID(veh)
-        speed = traci_inst.vehicle.getSpeed(veh)
-        allowed_speed = max(traci_inst.lane.getMaxSpeed(lane_id), 8.0)
-        blend_speed = max(0.5 * speed + 0.5 * allowed_speed, 4.0)
-
-        # assuming ~ 2 seconds per vehicle to clear intersection 
-        halting_ahead = traci_inst.lane.getLastStepHaltingNumber(lane_id)
-        return (distance / blend_speed) + (halting_ahead * 2.0)
+            """Estimates bus arrival time using current speed with a minimum speed floor."""
+            speed = max(traci_inst.vehicle.getSpeed(veh), 1.0)
+            return distance / speed
 
     def _transition_to_phase(
         self, traci_inst, tlsID, current_phase, target_phase, record_truncation=True
@@ -115,7 +107,7 @@ class CloudTSP:
 
         self._update_phase_timers(traci_inst, tlsID, current_time)
 
-        # Find the closest approaching bus (by ETA) to target_tls
+        # Choose closest approaching bus (by ETA) to target_tls
         best_request = None  # (eta, tls_link_index)
         for veh in traci_inst.vehicle.getIDList():
             vtype = traci_inst.vehicle.getTypeID(veh).lower()
@@ -152,7 +144,7 @@ class CloudTSP:
 
             if desired_phase is not None:
                 ext_budget_left = max(
-                    0.0, self.max_extension_per_cycle - self.extension_used.get(tlsID, 0.0)
+                    0.0, self.max_extension - self.extension_used.get(tlsID, 0.0)
                 )
 
                 # Finish active yellow transition
@@ -176,13 +168,12 @@ class CloudTSP:
                 else:
                     if (
                         elapsed_in_phase >= self.min_cross_green
-                        and eta <= self.lead_time
                         and eta < remaining_in_phase
                     ):
                         self._transition_to_phase(traci_inst, tlsID, current_phase, desired_phase)
                         self.adjusted_tls[tlsID] = "TRUNCATED"
 
-        # Bus has cleared: restore the truncated phase
+        # restore the truncated phase
         else:
             if tlsID in self.truncated_phases and not self.yellow_locks.get(tlsID, False):
                 recovery_phase = self.truncated_phases[tlsID]
