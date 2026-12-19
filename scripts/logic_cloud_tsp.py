@@ -6,8 +6,8 @@ class CloudTSP:
         self,
         target_tls="GS_cluster_5910933593_9013582988",
         detection_distance=500.0,
-        min_cross_green=8.0,          # Minimum green time (s) before truncating an opposing phase
-        max_extension=15.0, # Hard cap on extra green time (s) per phase
+        min_cross_green=8.0,          # Minimum green time before truncating an opposing phase
+        max_extension=15.0, 
         time_buffer=2.0,
     ):
         self.target_tls = target_tls
@@ -32,7 +32,7 @@ class CloudTSP:
             self.extension_used[tlsID] = 0.0
 
     def find_green_phase_for_lane(self, traci_inst, tlsID, laneIndex):
-        """Finds the protected ('G') or permissive ('g') green phase for the bus's link."""
+        """Looks up which signal phase index gives a specific controlled lane (link) a green light"""
         phases = traci_inst.trafficlight.getAllProgramLogics(tlsID)[0].phases
         for idx, phase in enumerate(phases):
             if phase.state[laneIndex] == "G":
@@ -77,8 +77,10 @@ class CloudTSP:
         waiting_on_yellow = self.yellow_locks.get(tlsID, False)
 
         if not waiting_on_yellow:
+            # If yellow, don't overwrite the phase yet.
             if is_yellow:
                 self.yellow_locks[tlsID] = True
+            # If cross-street is green, trigger a yellow.
             elif "G" in state or "g" in state:
                 yellow = self._next_yellow(phases, current_phase)
                 if yellow is not None:
@@ -86,9 +88,11 @@ class CloudTSP:
                         self.truncated_phases[tlsID] = current_phase
                     traci_inst.trafficlight.setPhase(tlsID, yellow)
                     self.yellow_locks[tlsID] = True
+            # If cross-street is red, switch to bus green
             else:
                 traci_inst.trafficlight.setPhase(tlsID, target_phase)
                 return True
+        # If light is yellow, switch to green light if the remaining yellow is less than one time step
         else:
             remaining = (
                 traci_inst.trafficlight.getNextSwitch(tlsID) - traci_inst.simulation.getTime()
@@ -101,6 +105,7 @@ class CloudTSP:
         return False
 
     def apply_tsp_logic(self, traci_inst, step):
+        """Controls signal priority for buses."""
         tlsID = self.target_tls
         current_time = traci_inst.simulation.getTime()
         dt = traci_inst.simulation.getDeltaT()
@@ -185,7 +190,7 @@ class CloudTSP:
             elif not self.yellow_locks.get(tlsID, False):
                 self.adjusted_tls.pop(tlsID, None)
 
-
+# Used for running algorithm by itself
 if __name__ == "__main__":
     CONFIG_FILE = "sumo/osm.sumocfg"
     USE_GUI = True

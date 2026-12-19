@@ -9,7 +9,7 @@ class BaselineLogic:
         # Baseline: Pure SUMO actuation without TraCI signal intervention
         pass
 
-
+# Used for running algorithm by itself
 if __name__ == "__main__":
     CONFIG_FILE = "sumo/osm.sumocfg"
     USE_GUI = True

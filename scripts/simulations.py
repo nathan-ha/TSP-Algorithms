@@ -13,13 +13,13 @@ from logic_communication_tsp import CommunicationTSP
 from logic_queue_tsp import QueueTSP
 from logic_cloud_tsp import CloudTSP
 
-NUM_MONTE_CARLO = 5
+
+NUM_MONTE_CARLO = 5 # Number of runs done for each algorithm at each congestion level
 CONGESTION_LEVELS = [0.5, 1.0, 2.0, 4.0]  # Traffic demand scaling factors
 BASE_SUMO_CFG = "sumo/osm.sumocfg"
 TARGET_TLS = "GS_cluster_5910933593_9013582988"
 TARGET_TLS_NAME = "University Ave. & Iowa Ave."
-# Distance that we consider a bus as "approaching" a light
-BUS_APPROACH_DISTANCE = 300.0
+BUS_APPROACH_DISTANCE = 500.0 # Distance that we consider a bus as "approaching" a light.
 
 
 STRATEGIES = {
@@ -159,6 +159,7 @@ def _step_emission_mg(traci_inst, vid, getter_name, step_length):
 
 
 def run_monte_carlo_experiments():
+    """Runs TSP simulations and collects data."""
     results = []
     trajectories = []
     random.seed(42)

@@ -1,3 +1,5 @@
+# Calculates high-level routes to more detailed ones.
+# Required for preserving routes when you trim the map edges.
 /Library/Frameworks/EclipseSUMO.framework/Versions/1.28.0/EclipseSUMO/bin/duarouter \
   --net-file sumo/osm_cr_tl.net.xml \
   --route-files sumo/trips_turning_probe.xml \
@@ -5,7 +7,7 @@
   --output-file sumo/expanded_routes.rou.xml \
   --ignore-errors
 
-
+# Processes the map to fit the reduced netfile.
 python3 /Library/Frameworks/EclipseSUMO.framework/Versions/1.28.0/EclipseSUMO/share/sumo/tools/route/cutRoutes.py \
   sumo/reduced.net.xml \
   sumo/expanded_routes.rou.xml \
@@ -15,6 +17,7 @@ python3 /Library/Frameworks/EclipseSUMO.framework/Versions/1.28.0/EclipseSUMO/sh
   --routes-output sumo/cut_routes.rou.xml \
   --stops-output sumo/cut_stops.add.xml
 
+# Filters missing TLS and detectors.
 python3 -c "
 import xml.etree.ElementTree as ET
 

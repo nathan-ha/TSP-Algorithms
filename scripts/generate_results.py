@@ -15,6 +15,7 @@ LOAD_FROM_PREV_DATA = False
 AVG_BUS_PASSENGERS = 7.5
 AVG_CAR_PASSENGERS = 1.5
 
+
 STRATEGY_COLORS = {
     "No_TSP": "#e74c3c",  # Red
     "Comm_TSP": "#3498db",  # Blue
@@ -23,9 +24,9 @@ STRATEGY_COLORS = {
 }
 
 def load_results_from_csv(
-    csv_path=os.path.join("results", "tsp_monte_carlo_results.csv"),
+    csv_path=os.path.join("results", "csv", "results.csv"),
 ):
-    """Loads Monte Carlo results from CSV"""
+    """Loads results from CSV"""
     if not os.path.exists(csv_path):
         raise FileNotFoundError(f"Results CSV not found: {csv_path}")
 
@@ -56,7 +57,7 @@ def plot_trajectory(df_traj, output_dir="results", seed_idx=None):
         "seaborn-v0_8-whitegrid" if "seaborn-v0_8-whitegrid" in plt.style.available else "default"
     )
 
-    # Keep ONLY buses that actually approach TARGET_TLS
+    # Keep only buses that actually approach TARGET_TLS
     valid_buses = df_traj.dropna(subset=["dist_to_tls"])["bus_id"].unique()
     sub = df_traj[df_traj["bus_id"].isin(valid_buses)].copy()
     if seed_idx is not None:

@@ -34,7 +34,7 @@ class QueueTSP:
             self.extension_used[tlsID] = 0.0
 
     def find_green_phase_for_lane(self, traci_inst, tlsID, tls_link_index):
-        """Finds the protected ('G') or permissive ('g') green phase for the bus's link."""
+        """Looks up which signal phase index gives a specific controlled lane (link) a green light"""
         phases = traci_inst.trafficlight.getAllProgramLogics(tlsID)[0].phases
         for idx, phase in enumerate(phases):
             if tls_link_index < len(phase.state) and phase.state[tls_link_index] == "G":
