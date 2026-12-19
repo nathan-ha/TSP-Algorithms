@@ -1,7 +1,19 @@
 # TSP-Algorithms
 
-# Setup
 WIP
+
+# Running Code
+To run the code, execute `python scripts/generate_results.py`. The results will appear in the results/ folder.
+
+# Parameters
+There are several simulation variables (number of runs, sumo config location, etc.) that can be adjusted in scripts/simulations.py.
+
+There are also TSP parameters that can be set for each TSP algorithm (min/max greeen, detection radius, etc.). These can be set in the scripts/logic_*_tsp.py files.
+
+# SUMO
+The SUMO config used in this project is sumo/osm.sumocfg. The net file, route files, and additional files are listed in sumo/osm.sumocfg.
+
+# SUMO Setup
 
 To get started, first download SUMO from the website and `pip install libsumo` along with whatever other packages it needs.
 
