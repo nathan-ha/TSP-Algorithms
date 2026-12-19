@@ -1,6 +1,6 @@
 # TSP-Algorithms
 
-WIP
+This README is a WIP.
 
 # Running Code
 To run the code, execute `python scripts/generate_results.py`. The results will appear in the results/ folder.
