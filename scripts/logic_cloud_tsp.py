@@ -90,6 +90,10 @@ class CloudTSP:
         is_yellow = "y" in state.lower()
         waiting_on_yellow = self.yellow_locks.get(tlsID, False)
 
+        # Don't switch phases if there are setPhase commands in the queue
+        if self.command_queue:
+            return False
+
         if not waiting_on_yellow:
             # If yellow, don't overwrite the phase yet.
             if is_yellow:

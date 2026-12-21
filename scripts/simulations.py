@@ -158,17 +158,20 @@ def _step_emission_mg(traci_inst, vid, getter_name, step_length):
     return float(val) * step_length
 
 
-def run_monte_carlo_experiments():
+def run_monte_carlo_experiments(seed=None):
     """Runs TSP simulations and collects data."""
     results = []
     trajectories = []
-    random.seed(42)
+    random.seed(100)
     runs = 1
 
     for scale in CONGESTION_LEVELS:
         cfg_to_use, temp_cfg_files = _create_bus_invariant_sumocfg(BASE_SUMO_CFG, scale)
         for seed_idx in range(NUM_MONTE_CARLO):
-            random_seed = random.randint(0, 999999)
+            if seed is None:
+                random_seed = random.randint(0, 999999)
+            else:
+                random_seed = seed
 
             for key, strat in STRATEGIES.items():
                 print("*" * 20)
