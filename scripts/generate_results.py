@@ -395,6 +395,7 @@ def plot_monte_carlo_results(df, output_dir="results"):
             yerr=sub_df["avg_bus_fuel"]["std"],
             marker=markers[idx % len(markers)],
             linewidth=2,
+            linestyle="--",
             capsize=4,
             label=strat["label"],
         )
@@ -448,6 +449,7 @@ def plot_monte_carlo_results(df, output_dir="results"):
             yerr=sub_df["total_fuel"]["std"],
             marker=markers[idx % len(markers)],
             linewidth=2,
+            linestyle="--",
             capsize=4,
             label=strat["label"],
         )
