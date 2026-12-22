@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
-<!-- generated on 2026-12-21T15:26:27.600217-08:00 by Eclipse SUMO libsumo 1.29.0
+<!-- generated on 2026-12-21T16:13:52.986064-08:00 by Eclipse SUMO libsumo 1.29.0
 <libsumoConfiguration xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://sumo.dlr.de/xsd/libsumoConfiguration.xsd">
 
     <input>
@@ -52,49 +52,49 @@
     <interval begin="300.00" end="600.00" id="segLoop_226_19" nVehContrib="0" flow="0.00" occupancy="0.00" speed="-1.00" harmonicMeanSpeed="-1.00" length="-1.00" nVehEntered="0"/>
     <interval begin="600.00" end="900.00" id="segLoop_226_19" nVehContrib="0" flow="0.00" occupancy="0.00" speed="-1.00" harmonicMeanSpeed="-1.00" length="-1.00" nVehEntered="0"/>
     <interval begin="900.00" end="1200.00" id="segLoop_226_19" nVehContrib="1" flow="12.00" occupancy="0.08" speed="19.83" harmonicMeanSpeed="19.83" length="5.00" nVehEntered="1"/>
-    <interval begin="1200.00" end="1500.00" id="segLoop_226_19" nVehContrib="0" flow="0.00" occupancy="0.00" speed="-1.00" harmonicMeanSpeed="-1.00" length="-1.00" nVehEntered="0"/>
-    <interval begin="1500.00" end="1800.00" id="segLoop_226_19" nVehContrib="1" flow="12.00" occupancy="0.08" speed="19.67" harmonicMeanSpeed="19.67" length="5.00" nVehEntered="1"/>
-    <interval begin="1800.00" end="2100.00" id="segLoop_226_19" nVehContrib="1" flow="12.00" occupancy="0.08" speed="21.01" harmonicMeanSpeed="21.01" length="5.00" nVehEntered="1"/>
+    <interval begin="1200.00" end="1500.00" id="segLoop_226_19" nVehContrib="1" flow="12.00" occupancy="0.08" speed="20.28" harmonicMeanSpeed="20.28" length="5.00" nVehEntered="1"/>
+    <interval begin="1500.00" end="1800.00" id="segLoop_226_19" nVehContrib="0" flow="0.00" occupancy="0.00" speed="-1.00" harmonicMeanSpeed="-1.00" length="-1.00" nVehEntered="0"/>
+    <interval begin="1800.00" end="2100.00" id="segLoop_226_19" nVehContrib="1" flow="12.00" occupancy="0.08" speed="20.07" harmonicMeanSpeed="20.07" length="5.00" nVehEntered="1"/>
     <interval begin="2100.00" end="2400.00" id="segLoop_226_19" nVehContrib="0" flow="0.00" occupancy="0.00" speed="-1.00" harmonicMeanSpeed="-1.00" length="-1.00" nVehEntered="0"/>
-    <interval begin="2400.00" end="2700.00" id="segLoop_226_19" nVehContrib="1" flow="12.00" occupancy="0.08" speed="19.78" harmonicMeanSpeed="19.78" length="5.00" nVehEntered="1"/>
-    <interval begin="2700.00" end="3000.00" id="segLoop_226_19" nVehContrib="0" flow="0.00" occupancy="0.00" speed="-1.00" harmonicMeanSpeed="-1.00" length="-1.00" nVehEntered="0"/>
-    <interval begin="3000.00" end="3300.00" id="segLoop_226_19" nVehContrib="1" flow="12.00" occupancy="0.11" speed="15.69" harmonicMeanSpeed="15.69" length="5.00" nVehEntered="1"/>
-    <interval begin="3300.00" end="3600.00" id="segLoop_226_19" nVehContrib="0" flow="0.00" occupancy="0.00" speed="-1.00" harmonicMeanSpeed="-1.00" length="-1.00" nVehEntered="0"/>
-    <interval begin="3600.00" end="3900.00" id="segLoop_226_19" nVehContrib="1" flow="12.00" occupancy="0.09" speed="18.77" harmonicMeanSpeed="18.77" length="5.00" nVehEntered="1"/>
-    <interval begin="3900.00" end="4200.00" id="segLoop_226_19" nVehContrib="2" flow="24.00" occupancy="0.18" speed="18.27" harmonicMeanSpeed="18.14" length="5.00" nVehEntered="2"/>
-    <interval begin="4200.00" end="4500.00" id="segLoop_226_19" nVehContrib="1" flow="12.00" occupancy="0.08" speed="20.52" harmonicMeanSpeed="20.52" length="5.00" nVehEntered="1"/>
-    <interval begin="4500.00" end="4800.00" id="segLoop_226_19" nVehContrib="1" flow="12.00" occupancy="0.08" speed="20.10" harmonicMeanSpeed="20.10" length="5.00" nVehEntered="1"/>
-    <interval begin="4800.00" end="5100.00" id="segLoop_226_19" nVehContrib="1" flow="12.00" occupancy="0.10" speed="16.24" harmonicMeanSpeed="16.24" length="5.00" nVehEntered="1"/>
+    <interval begin="2400.00" end="2700.00" id="segLoop_226_19" nVehContrib="1" flow="12.00" occupancy="0.09" speed="19.17" harmonicMeanSpeed="19.17" length="5.00" nVehEntered="1"/>
+    <interval begin="2700.00" end="3000.00" id="segLoop_226_19" nVehContrib="1" flow="12.00" occupancy="0.09" speed="19.54" harmonicMeanSpeed="19.54" length="5.00" nVehEntered="1"/>
+    <interval begin="3000.00" end="3300.00" id="segLoop_226_19" nVehContrib="0" flow="0.00" occupancy="0.00" speed="-1.00" harmonicMeanSpeed="-1.00" length="-1.00" nVehEntered="0"/>
+    <interval begin="3300.00" end="3600.00" id="segLoop_226_19" nVehContrib="1" flow="12.00" occupancy="0.11" speed="15.62" harmonicMeanSpeed="15.62" length="5.00" nVehEntered="1"/>
+    <interval begin="3600.00" end="3900.00" id="segLoop_226_19" nVehContrib="1" flow="12.00" occupancy="0.09" speed="19.11" harmonicMeanSpeed="19.11" length="5.00" nVehEntered="1"/>
+    <interval begin="3900.00" end="4200.00" id="segLoop_226_19" nVehContrib="2" flow="24.00" occupancy="0.19" speed="18.17" harmonicMeanSpeed="17.98" length="5.00" nVehEntered="2"/>
+    <interval begin="4200.00" end="4500.00" id="segLoop_226_19" nVehContrib="1" flow="12.00" occupancy="0.08" speed="19.90" harmonicMeanSpeed="19.90" length="5.00" nVehEntered="1"/>
+    <interval begin="4500.00" end="4800.00" id="segLoop_226_19" nVehContrib="1" flow="12.00" occupancy="0.08" speed="20.42" harmonicMeanSpeed="20.42" length="5.00" nVehEntered="1"/>
+    <interval begin="4800.00" end="5100.00" id="segLoop_226_19" nVehContrib="1" flow="12.00" occupancy="0.11" speed="15.37" harmonicMeanSpeed="15.37" length="5.00" nVehEntered="1"/>
     <interval begin="5100.00" end="5400.00" id="segLoop_226_19" nVehContrib="0" flow="0.00" occupancy="0.00" speed="-1.00" harmonicMeanSpeed="-1.00" length="-1.00" nVehEntered="0"/>
-    <interval begin="5400.00" end="5700.00" id="segLoop_226_19" nVehContrib="2" flow="24.00" occupancy="0.17" speed="20.01" harmonicMeanSpeed="20.00" length="5.00" nVehEntered="2"/>
+    <interval begin="5400.00" end="5700.00" id="segLoop_226_19" nVehContrib="2" flow="24.00" occupancy="0.16" speed="20.84" harmonicMeanSpeed="20.84" length="5.00" nVehEntered="2"/>
     <interval begin="5700.00" end="6000.00" id="segLoop_226_19" nVehContrib="0" flow="0.00" occupancy="0.00" speed="-1.00" harmonicMeanSpeed="-1.00" length="-1.00" nVehEntered="0"/>
-    <interval begin="6000.00" end="6300.00" id="segLoop_226_19" nVehContrib="0" flow="0.00" occupancy="0.00" speed="-1.00" harmonicMeanSpeed="-1.00" length="-1.00" nVehEntered="0"/>
-    <interval begin="6300.00" end="6600.00" id="segLoop_226_19" nVehContrib="2" flow="24.00" occupancy="0.18" speed="18.89" harmonicMeanSpeed="18.85" length="5.00" nVehEntered="2"/>
-    <interval begin="6600.00" end="6900.00" id="segLoop_226_19" nVehContrib="1" flow="12.00" occupancy="0.09" speed="18.87" harmonicMeanSpeed="18.87" length="5.00" nVehEntered="1"/>
-    <interval begin="6900.00" end="7200.00" id="segLoop_226_19" nVehContrib="0" flow="0.00" occupancy="0.00" speed="-1.00" harmonicMeanSpeed="-1.00" length="-1.00" nVehEntered="0"/>
-    <interval begin="7200.00" end="7500.00" id="segLoop_226_19" nVehContrib="2" flow="24.00" occupancy="0.16" speed="20.38" harmonicMeanSpeed="20.38" length="5.00" nVehEntered="2"/>
-    <interval begin="7500.00" end="7800.00" id="segLoop_226_19" nVehContrib="0" flow="0.00" occupancy="0.00" speed="-1.00" harmonicMeanSpeed="-1.00" length="-1.00" nVehEntered="0"/>
-    <interval begin="7800.00" end="8100.00" id="segLoop_226_19" nVehContrib="1" flow="12.00" occupancy="0.09" speed="18.23" harmonicMeanSpeed="18.23" length="5.00" nVehEntered="1"/>
-    <interval begin="8100.00" end="8400.00" id="segLoop_226_19" nVehContrib="1" flow="12.00" occupancy="0.08" speed="20.04" harmonicMeanSpeed="20.04" length="5.00" nVehEntered="1"/>
-    <interval begin="8400.00" end="8700.00" id="segLoop_226_19" nVehContrib="0" flow="0.00" occupancy="0.00" speed="-1.00" harmonicMeanSpeed="-1.00" length="-1.00" nVehEntered="0"/>
-    <interval begin="8700.00" end="9000.00" id="segLoop_226_19" nVehContrib="1" flow="12.00" occupancy="0.09" speed="17.65" harmonicMeanSpeed="17.65" length="5.00" nVehEntered="1"/>
-    <interval begin="9000.00" end="9300.00" id="segLoop_226_19" nVehContrib="1" flow="12.00" occupancy="0.09" speed="18.82" harmonicMeanSpeed="18.82" length="5.00" nVehEntered="1"/>
-    <interval begin="9300.00" end="9600.00" id="segLoop_226_19" nVehContrib="1" flow="12.00" occupancy="0.08" speed="20.34" harmonicMeanSpeed="20.34" length="5.00" nVehEntered="1"/>
+    <interval begin="6000.00" end="6300.00" id="segLoop_226_19" nVehContrib="1" flow="12.00" occupancy="0.09" speed="17.72" harmonicMeanSpeed="17.72" length="5.00" nVehEntered="1"/>
+    <interval begin="6300.00" end="6600.00" id="segLoop_226_19" nVehContrib="1" flow="12.00" occupancy="0.09" speed="19.58" harmonicMeanSpeed="19.58" length="5.00" nVehEntered="1"/>
+    <interval begin="6600.00" end="6900.00" id="segLoop_226_19" nVehContrib="0" flow="0.00" occupancy="0.00" speed="-1.00" harmonicMeanSpeed="-1.00" length="-1.00" nVehEntered="0"/>
+    <interval begin="6900.00" end="7200.00" id="segLoop_226_19" nVehContrib="1" flow="12.00" occupancy="0.09" speed="18.69" harmonicMeanSpeed="18.69" length="5.00" nVehEntered="1"/>
+    <interval begin="7200.00" end="7500.00" id="segLoop_226_19" nVehContrib="1" flow="12.00" occupancy="0.08" speed="21.29" harmonicMeanSpeed="21.29" length="5.00" nVehEntered="1"/>
+    <interval begin="7500.00" end="7800.00" id="segLoop_226_19" nVehContrib="1" flow="12.00" occupancy="0.08" speed="19.80" harmonicMeanSpeed="19.80" length="5.00" nVehEntered="1"/>
+    <interval begin="7800.00" end="8100.00" id="segLoop_226_19" nVehContrib="1" flow="12.00" occupancy="0.09" speed="19.32" harmonicMeanSpeed="19.32" length="5.00" nVehEntered="1"/>
+    <interval begin="8100.00" end="8400.00" id="segLoop_226_19" nVehContrib="1" flow="12.00" occupancy="0.08" speed="20.74" harmonicMeanSpeed="20.74" length="5.00" nVehEntered="1"/>
+    <interval begin="8400.00" end="8700.00" id="segLoop_226_19" nVehContrib="1" flow="12.00" occupancy="0.09" speed="17.61" harmonicMeanSpeed="17.61" length="5.00" nVehEntered="1"/>
+    <interval begin="8700.00" end="9000.00" id="segLoop_226_19" nVehContrib="0" flow="0.00" occupancy="0.00" speed="-1.00" harmonicMeanSpeed="-1.00" length="-1.00" nVehEntered="0"/>
+    <interval begin="9000.00" end="9300.00" id="segLoop_226_19" nVehContrib="1" flow="12.00" occupancy="0.09" speed="19.16" harmonicMeanSpeed="19.16" length="5.00" nVehEntered="1"/>
+    <interval begin="9300.00" end="9600.00" id="segLoop_226_19" nVehContrib="1" flow="12.00" occupancy="0.08" speed="20.49" harmonicMeanSpeed="20.49" length="5.00" nVehEntered="1"/>
     <interval begin="9600.00" end="9900.00" id="segLoop_226_19" nVehContrib="0" flow="0.00" occupancy="0.00" speed="-1.00" harmonicMeanSpeed="-1.00" length="-1.00" nVehEntered="0"/>
-    <interval begin="9900.00" end="10200.00" id="segLoop_226_19" nVehContrib="0" flow="0.00" occupancy="0.00" speed="-1.00" harmonicMeanSpeed="-1.00" length="-1.00" nVehEntered="0"/>
-    <interval begin="10200.00" end="10500.00" id="segLoop_226_19" nVehContrib="2" flow="24.00" occupancy="0.17" speed="19.62" harmonicMeanSpeed="19.40" length="5.00" nVehEntered="2"/>
+    <interval begin="9900.00" end="10200.00" id="segLoop_226_19" nVehContrib="2" flow="24.00" occupancy="0.17" speed="19.28" harmonicMeanSpeed="19.12" length="5.00" nVehEntered="2"/>
+    <interval begin="10200.00" end="10500.00" id="segLoop_226_19" nVehContrib="0" flow="0.00" occupancy="0.00" speed="-1.00" harmonicMeanSpeed="-1.00" length="-1.00" nVehEntered="0"/>
     <interval begin="10500.00" end="10800.00" id="segLoop_226_19" nVehContrib="0" flow="0.00" occupancy="0.00" speed="-1.00" harmonicMeanSpeed="-1.00" length="-1.00" nVehEntered="0"/>
-    <interval begin="10800.00" end="11100.00" id="segLoop_226_19" nVehContrib="2" flow="24.00" occupancy="0.17" speed="19.84" harmonicMeanSpeed="19.83" length="5.00" nVehEntered="2"/>
+    <interval begin="10800.00" end="11100.00" id="segLoop_226_19" nVehContrib="2" flow="24.00" occupancy="0.17" speed="19.90" harmonicMeanSpeed="19.90" length="5.00" nVehEntered="2"/>
     <interval begin="11100.00" end="11400.00" id="segLoop_226_19" nVehContrib="0" flow="0.00" occupancy="0.00" speed="-1.00" harmonicMeanSpeed="-1.00" length="-1.00" nVehEntered="0"/>
-    <interval begin="11400.00" end="11700.00" id="segLoop_226_19" nVehContrib="0" flow="0.00" occupancy="0.00" speed="-1.00" harmonicMeanSpeed="-1.00" length="-1.00" nVehEntered="0"/>
-    <interval begin="11700.00" end="12000.00" id="segLoop_226_19" nVehContrib="2" flow="24.00" occupancy="0.18" speed="18.99" harmonicMeanSpeed="18.90" length="5.00" nVehEntered="2"/>
-    <interval begin="12000.00" end="12300.00" id="segLoop_226_19" nVehContrib="1" flow="12.00" occupancy="0.08" speed="20.67" harmonicMeanSpeed="20.67" length="5.00" nVehEntered="1"/>
-    <interval begin="12300.00" end="12600.00" id="segLoop_226_19" nVehContrib="1" flow="12.00" occupancy="0.08" speed="20.56" harmonicMeanSpeed="20.56" length="5.00" nVehEntered="1"/>
+    <interval begin="11400.00" end="11700.00" id="segLoop_226_19" nVehContrib="1" flow="12.00" occupancy="0.10" speed="17.34" harmonicMeanSpeed="17.34" length="5.00" nVehEntered="1"/>
+    <interval begin="11700.00" end="12000.00" id="segLoop_226_19" nVehContrib="1" flow="12.00" occupancy="0.08" speed="21.15" harmonicMeanSpeed="21.15" length="5.00" nVehEntered="1"/>
+    <interval begin="12000.00" end="12300.00" id="segLoop_226_19" nVehContrib="1" flow="12.00" occupancy="0.08" speed="20.51" harmonicMeanSpeed="20.51" length="5.00" nVehEntered="1"/>
+    <interval begin="12300.00" end="12600.00" id="segLoop_226_19" nVehContrib="1" flow="12.00" occupancy="0.08" speed="20.77" harmonicMeanSpeed="20.77" length="5.00" nVehEntered="1"/>
     <interval begin="12600.00" end="12900.00" id="segLoop_226_19" nVehContrib="0" flow="0.00" occupancy="0.00" speed="-1.00" harmonicMeanSpeed="-1.00" length="-1.00" nVehEntered="0"/>
-    <interval begin="12900.00" end="13200.00" id="segLoop_226_19" nVehContrib="1" flow="12.00" occupancy="0.10" speed="16.33" harmonicMeanSpeed="16.33" length="5.00" nVehEntered="1"/>
-    <interval begin="13200.00" end="13500.00" id="segLoop_226_19" nVehContrib="1" flow="12.00" occupancy="0.09" speed="19.06" harmonicMeanSpeed="19.06" length="5.00" nVehEntered="1"/>
-    <interval begin="13500.00" end="13800.00" id="segLoop_226_19" nVehContrib="1" flow="12.00" occupancy="0.09" speed="18.50" harmonicMeanSpeed="18.50" length="5.00" nVehEntered="1"/>
-    <interval begin="13800.00" end="14100.00" id="segLoop_226_19" nVehContrib="1" flow="12.00" occupancy="0.09" speed="19.42" harmonicMeanSpeed="19.42" length="5.00" nVehEntered="1"/>
+    <interval begin="12900.00" end="13200.00" id="segLoop_226_19" nVehContrib="1" flow="12.00" occupancy="0.10" speed="16.61" harmonicMeanSpeed="16.61" length="5.00" nVehEntered="1"/>
+    <interval begin="13200.00" end="13500.00" id="segLoop_226_19" nVehContrib="1" flow="12.00" occupancy="0.09" speed="19.12" harmonicMeanSpeed="19.12" length="5.00" nVehEntered="1"/>
+    <interval begin="13500.00" end="13800.00" id="segLoop_226_19" nVehContrib="1" flow="12.00" occupancy="0.09" speed="18.71" harmonicMeanSpeed="18.71" length="5.00" nVehEntered="1"/>
+    <interval begin="13800.00" end="14100.00" id="segLoop_226_19" nVehContrib="1" flow="12.00" occupancy="0.09" speed="18.57" harmonicMeanSpeed="18.57" length="5.00" nVehEntered="1"/>
     <interval begin="14100.00" end="14400.00" id="segLoop_226_19" nVehContrib="0" flow="0.00" occupancy="0.00" speed="-1.00" harmonicMeanSpeed="-1.00" length="-1.00" nVehEntered="0"/>
-    <interval begin="14400.00" end="14636.00" id="segLoop_226_19" nVehContrib="0" flow="0.00" occupancy="0.00" speed="-1.00" harmonicMeanSpeed="-1.00" length="-1.00" nVehEntered="0"/>
+    <interval begin="14400.00" end="14620.00" id="segLoop_226_19" nVehContrib="0" flow="0.00" occupancy="0.00" speed="-1.00" harmonicMeanSpeed="-1.00" length="-1.00" nVehEntered="0"/>
 </detector>
