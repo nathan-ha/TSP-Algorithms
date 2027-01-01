@@ -349,12 +349,14 @@ def run_monte_carlo_experiments():
                         "total_bus_delay": (
                             float(np.sum(bus_delay_values)) if bus_delay_values else 0.0
                         ),
-                        "avg_bus_fuel": (float(np.mean(fuel_vals)) / 1e6) if fuel_vals else 0.0,
-                        "avg_bus_co2": (float(np.mean(co2_vals)) / 1e6) if co2_vals else 0.0,
-                        "total_fuel": overall_fuel_mg / 1e6,
-                        "total_co2": overall_co2_mg / 1e6,
-                        "avg_bus_NOx": (float(np.mean(nox_vals)) / 1e6) if nox_vals else 0.0,
-                        "avg_bus_PMx": (float(np.mean(pmx_vals)) / 1e6) if pmx_vals else 0.0,
+                        "avg_bus_fuel": float(np.mean(fuel_vals)) if fuel_vals else 0.0,
+                        "avg_bus_co2": float(np.mean(co2_vals)) if co2_vals else 0.0,
+                        "total_fuel": float(overall_fuel_mg),
+                        "total_co2": float(overall_co2_mg),
+                        "avg_bus_NOx": float(np.mean(nox_vals)) if nox_vals else 0.0,
+                        "avg_bus_PMx": float(np.mean(pmx_vals)) if pmx_vals else 0.0,
+                        "total_bus_NOx": float(np.sum(nox_vals)) if nox_vals else 0.0,
+                        "total_bus_PMx": float(np.sum(pmx_vals)) if pmx_vals else 0.0,
                         "total_cross_street_delay": (
                             float(np.sum(delay_values)) if delay_values else 0.0
                         ),

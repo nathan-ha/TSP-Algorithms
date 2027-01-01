@@ -23,6 +23,7 @@ STRATEGY_COLORS = {
     "Cloud_TSP": "#9b59b6",  # Purple
 }
 
+
 def load_results_from_csv(
     csv_path=os.path.join("results", "csv", "results.csv"),
 ):
@@ -33,6 +34,7 @@ def load_results_from_csv(
     df = pd.read_csv(csv_path)
 
     return df
+
 
 def aggregate_results_across_seeds(df_results):
     """Averages all simulation metrics across Monte Carlo seeds for each congestion level and strategy."""
@@ -45,12 +47,10 @@ def aggregate_results_across_seeds(df_results):
         if col not in excluded_cols
     ]
 
-    averaged_df = (
-        df_results.groupby(group_cols, as_index=False, sort=False)[metric_cols]
-        .mean()
-    )
+    averaged_df = df_results.groupby(group_cols, as_index=False, sort=False)[metric_cols].mean()
 
     return averaged_df
+
 
 def plot_trajectory(df_traj, output_dir="results", seed_idx=None):
     plt.style.use(
@@ -241,7 +241,9 @@ def plot_bus_vs_cross_street_passenger_delay_scatter(
     ax.set_ylabel("Total Cross Street Passenger Delay (Passenger-seconds)", fontsize=11)
     ax.legend(bbox_to_anchor=(1.04, 1), loc="upper left", frameon=True, fontsize=9)
     plt.tight_layout()
-    plt.savefig(os.path.join(output_dir, "bus_vs_cross_street_passenger_delay_scatter.png"), dpi=300)
+    plt.savefig(
+        os.path.join(output_dir, "bus_vs_cross_street_passenger_delay_scatter.png"), dpi=300
+    )
     plt.close(fig)
 
 
@@ -400,7 +402,7 @@ def plot_monte_carlo_results(df, output_dir="results"):
         )
     ax1.set_title("Total Bus Fuel Consumption (HBEFA)", fontsize=11, fontweight="bold")
     ax1.set_xlabel("Congestion Scale Factor")
-    ax1.set_ylabel("Total Fuel (kg)")
+    ax1.set_ylabel("Total Fuel (mg)")
     ax1.legend()
     plt.tight_layout()
     plt.savefig(os.path.join(output_dir, "tsp_bus_fuel_consumption.png"), dpi=300)
@@ -453,7 +455,7 @@ def plot_monte_carlo_results(df, output_dir="results"):
         )
     ax3.set_title("Total Network Fuel Consumption (HBEFA)", fontsize=11, fontweight="bold")
     ax3.set_xlabel("Congestion Scale Factor")
-    ax3.set_ylabel("Total System Fuel (kg)")
+    ax3.set_ylabel("Total System Fuel (mg)")
     ax3.legend()
     plt.tight_layout()
     plt.savefig(os.path.join(output_dir, "tsp_network_fuel_consumption.png"), dpi=300)
@@ -477,59 +479,182 @@ def plot_monte_carlo_results(df, output_dir="results"):
         )
     ax4.set_title("Total Network CO2 Emissions (HBEFA)", fontsize=11, fontweight="bold")
     ax4.set_xlabel("Congestion Scale Factor")
-    ax4.set_ylabel("Total System CO2 (kg)")
+    ax4.set_ylabel("Total System CO2 (mg)")
     ax4.legend()
     plt.tight_layout()
     plt.savefig(os.path.join(output_dir, "tsp_network_co2_emissions.png"), dpi=300)
     plt.close(fig)
 
-    # Bus NOx Emissions
+    # Bus NOx Emissions (Total)
     fig, ax5 = plt.subplots(figsize=(8, 6))
     for idx, (key, strat) in enumerate(STRATEGIES.items()):
         sub_df = (
-            df[df["logic"] == key].groupby("scale").agg({"avg_bus_NOx": ["mean", "std"]}).fillna(0)
+            df[df["logic"] == key]
+            .groupby("scale")
+            .agg({"total_bus_NOx": ["mean", "std"]})
+            .fillna(0)
         )
         ax5.errorbar(
             scales,
-            sub_df["avg_bus_NOx"]["mean"],
-            yerr=sub_df["avg_bus_NOx"]["std"],
+            sub_df["total_bus_NOx"]["mean"],
+            yerr=sub_df["total_bus_NOx"]["std"],
             marker=markers[idx % len(markers)],
             linestyle="--",
             linewidth=2,
             capsize=4,
             label=strat["label"],
         )
-    ax5.set_title("Bus NOx Emissions (HBEFA)", fontsize=11, fontweight="bold")
+    ax5.set_title("Total Bus NOx Emissions (HBEFA)", fontsize=11, fontweight="bold")
     ax5.set_xlabel("Congestion Scale Factor")
-    ax5.set_ylabel("Total NOx (kg)")
+    ax5.set_ylabel("Total NOx (mg)")
     ax5.legend()
     plt.tight_layout()
     plt.savefig(os.path.join(output_dir, "bus_nox_emissions.png"), dpi=300)
     plt.close(fig)
 
-    # Bus PMx Emissions
+    # Bus PMx Emissions (Total)
     fig, ax6 = plt.subplots(figsize=(8, 6))
     for idx, (key, strat) in enumerate(STRATEGIES.items()):
         sub_df = (
-            df[df["logic"] == key].groupby("scale").agg({"avg_bus_PMx": ["mean", "std"]}).fillna(0)
+            df[df["logic"] == key]
+            .groupby("scale")
+            .agg({"total_bus_PMx": ["mean", "std"]})
+            .fillna(0)
         )
         ax6.errorbar(
             scales,
-            sub_df["avg_bus_PMx"]["mean"],
-            yerr=sub_df["avg_bus_PMx"]["std"],
+            sub_df["total_bus_PMx"]["mean"],
+            yerr=sub_df["total_bus_PMx"]["std"],
             marker=markers[idx % len(markers)],
             linestyle="--",
             linewidth=2,
             capsize=4,
             label=strat["label"],
         )
-    ax6.set_title("Bus PMx Emissions (HBEFA)", fontsize=11, fontweight="bold")
+    ax6.set_title("Total Bus PMx Emissions (HBEFA)", fontsize=11, fontweight="bold")
     ax6.set_xlabel("Congestion Scale Factor")
-    ax6.set_ylabel("Total PMx (kg)")
+    ax6.set_ylabel("Total PMx (mg)")
     ax6.legend()
     plt.tight_layout()
     plt.savefig(os.path.join(output_dir, "bus_pmx_emissions.png"), dpi=300)
     plt.close(fig)
+
+
+def build_net_passenger_accounting(
+    df_results: pd.DataFrame,
+    strategies: dict,
+    baseline_logic: str = "No_TSP",
+    avg_bus_passengers: float = 7.5,
+    avg_car_passengers: float = 1.5,
+    output_dir: str = "results",
+):
+    """Computes paired per-(scale, seed_idx) net passenger-delay changes vs. baseline and plots it    """
+    os.makedirs(output_dir, exist_ok=True)
+
+    work = df_results[df_results["logic"].isin(strategies.keys())].copy()
+    work["bus_pax_delay"] = work["total_bus_delay"] * avg_bus_passengers
+    work["cross_pax_delay"] = work["total_cross_street_delay"] * avg_car_passengers
+    work["total_pax_delay"] = work["bus_pax_delay"] + work["cross_pax_delay"]
+
+    join_keys = ["scale", "seed_idx"] if "seed_idx" in work.columns else ["scale"]
+
+    base = work[work["logic"] == baseline_logic][
+        join_keys + ["bus_pax_delay", "cross_pax_delay", "total_pax_delay"]
+    ].rename(
+        columns={
+            "bus_pax_delay": "base_bus_pax",
+            "cross_pax_delay": "base_cross_pax",
+            "total_pax_delay": "base_total_pax",
+        }
+    )
+
+    merged = work.merge(base, on=join_keys, how="left")
+    merged["d_bus_pax"] = merged["bus_pax_delay"] - merged["base_bus_pax"]
+    merged["d_cross_pax"] = merged["cross_pax_delay"] - merged["base_cross_pax"]
+    merged["d_net_pax"] = merged["total_pax_delay"] - merged["base_total_pax"]
+    merged["pct_net_pax"] = np.where(
+        merged["base_total_pax"] != 0,
+        100.0 * merged["d_net_pax"] / merged["base_total_pax"],
+        0.0,
+    )
+
+    summary = merged.groupby(["scale", "logic"], as_index=False, sort=False)[
+        [
+            "base_bus_pax",
+            "base_cross_pax",
+            "base_total_pax",
+            "bus_pax_delay",
+            "cross_pax_delay",
+            "total_pax_delay",
+            "d_bus_pax",
+            "d_cross_pax",
+            "d_net_pax",
+            "pct_net_pax",
+        ]
+    ].mean()
+    summary["label"] = summary["logic"].map(lambda k: strategies[k]["label"])
+
+    csv_path = os.path.join(output_dir, "net_passenger_delay_table.csv")
+    summary.to_csv(csv_path, index=False)
+
+    plt.style.use(
+        "seaborn-v0_8-whitegrid" if "seaborn-v0_8-whitegrid" in plt.style.available else "default"
+    )
+    scales = sorted(summary["scale"].unique())
+    compare_keys = [k for k in strategies if k != baseline_logic]
+
+    fig, axes = plt.subplots(1, len(scales), figsize=(4.8 * len(scales), 4.8), sharey=True)
+    if len(scales) == 1:
+        axes = [axes]
+
+    for ax, scale in zip(axes, scales):
+        sub = (
+            summary[(summary["scale"] == scale) & (summary["logic"].isin(compare_keys))]
+            .set_index("logic")
+            .reindex(compare_keys)
+            .reset_index()
+        )
+        x = np.arange(len(sub))
+
+        ax.bar(x, sub["d_bus_pax"], width=0.55, label="Δ Bus (person-s)", color="#2980b9")
+        ax.bar(
+            x,
+            sub["d_cross_pax"],
+            width=0.55,
+            bottom=sub["d_bus_pax"],
+            label="Δ Cross-Street (person-s)",
+            color="#e67e22",
+        )
+        ax.plot(
+            x,
+            sub["d_net_pax"],
+            color="#111111",
+            marker="o",
+            linewidth=1.5,
+            zorder=6,
+            label="Net ΔP",
+        )
+        ax.axhline(0, color="#333333", linewidth=1.0)
+
+        ax.set_title(f"{scale}x Load vs. {baseline_logic}", fontweight="bold")
+        ax.set_xticks(x)
+        ax.set_xticklabels([strategies[k]["label"] for k in compare_keys], rotation=25, ha="right")
+        ax.set_ylabel("Δ Passenger Delay (person-s)")
+
+    handles, labels = axes[0].get_legend_handles_labels()
+    fig.legend(handles, labels, loc="upper center", ncol=3, frameon=True)
+    fig.suptitle(
+        f"Direct Net Passenger-Delay Change ({avg_bus_passengers} pax/bus, {avg_car_passengers} pax/car)",
+        fontsize=12,
+        fontweight="bold",
+        y=1.03,
+    )
+    plt.tight_layout()
+    plot_path = os.path.join(output_dir, "net_passenger_delay_change.png")
+    plt.savefig(plot_path, dpi=300, bbox_inches="tight")
+    plt.close(fig)
+
+    return summary, plot_path
 
 
 if __name__ == "__main__":
@@ -567,6 +692,15 @@ if __name__ == "__main__":
 
     if df_trajectories is not None:
         plot_trajectory(df_trajectories, output_dir=traj_dir)
+
+    summary, plot_path = build_net_passenger_accounting(
+        df_results=df_results,
+        strategies=STRATEGIES,
+        baseline_logic="No_TSP",
+        avg_bus_passengers=AVG_BUS_PASSENGERS,
+        avg_car_passengers=AVG_CAR_PASSENGERS,
+        output_dir=output_dir,
+    )
 
     plot_bus_vs_cross_street_delay_scatter(df_results, output_dir=scatterplot_dir)
     plot_bus_vs_cross_street_passenger_delay_scatter(df_results, output_dir=scatterplot_dir)
